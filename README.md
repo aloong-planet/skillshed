@@ -4,7 +4,7 @@ Personal engineering workflows for coding agents, packaged as Claude Code skills
 
 Skillshed is an opinionated collection of instructions, templates, and scripts for taking software work from an unclear request to a reviewed pull request. It covers requirements, prototypes, specifications, implementation, testing, review, and documentation.
 
-The skills describe how an agent should work: establish the facts, settle decisions before implementation, make narrow but complete changes, and keep the project's documented behavior aligned with its code. They include supporting tools, but following an instruction is not the same as having an automated check enforce it.
+The skills describe how an agent should work: establish the facts, settle decisions before implementation, make changes that meet the goal completely, and keep the project's documented behavior aligned with its code. They include supporting tools, but following an instruction is not the same as having an automated check enforce it.
 
 **Language:** this README is in English. Most skill instructions are currently written in Chinese; the collection also includes English artifact names and reusable assets.
 
