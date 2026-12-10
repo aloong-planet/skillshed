@@ -24,6 +24,9 @@
 /diagram-design
 /video-tutorial
 
+# Installed into this folder by another application, which owns and updates it.
+/orchestration
+
 # Local backups.
 /.content-studio-backup-*/
 
