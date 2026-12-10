@@ -9,7 +9,7 @@
 读当前仓库的实际状态,**不得假设**:
 
 - `git remote -v` —— 是不是 GitHub 仓库、哪一个
-- 仓库根的 `CLAUDE.md` 与 `AGENTS.md` —— 哪个存在、里面是否已有 `## Agent skills` 段、`AGENTS.md` 是否已有指向 `capabilities.toml` 的引用行
+- 仓库根的 `CLAUDE.md` 与 `AGENTS.md` —— 哪个存在、哪个已有 `## Agent skills` 段、两个文件里各有几处导入行与旧式路径引用(两者的界定见 C 节)
 - 仓库根的 `capabilities.toml` 是否存在
 - `docs/CONTEXT.md` 与 `docs/CONTEXT-MAP.md`,以及仓库根是否还留着旧位置的 `CONTEXT.md`、`CONTEXT-MAP.md`(旧位置的处理见 `/domain-modeling` 的 `CONTEXT-FORMAT.md`)
 - `docs/` 下已有哪些目录(`adr` `specs` `prototypes` `postmortems` `ops` `.workings`)
@@ -53,7 +53,15 @@
 - **`client-framework`**:分两步问——先问是不是客户端应用,是的话再问用哪个框架;推荐答案所需的依赖与目录取第 1 节的探查结果。
 - **段**:问是否启用;**不得凭目录或文件推断哪些能力已启用**——接线未完成的仓库,现象与声明给出相反答案。用户答启用的,按登记表填 `source`、`enforced-by` 以及该 ID 的专属字段与子表。
 
-`AGENTS.md` 里没有指向 `capabilities.toml` 的引用行时,补一行。引用行按 `working-language` 书写,只说「跨 skill 生效的项目事实见仓库根的 `capabilities.toml`」这一个意思,不复述文件内容。
+必须使仓库根 `AGENTS.md` 恰有一行全局指令「项目能力声明」节所定的 `capabilities.toml` 导入(下称导入行);告诉读者能力声明在 `capabilities.toml`、却不是导入行的文字(如一句「项目事实见仓库根的 `capabilities.toml`」,或写在代码块里、加了反引号的 `@capabilities.toml`)称旧式路径引用;只是提到 `capabilities.toml` 的其他项目约束(如改它之前先问谁)不是旧式路径引用。按写入之后的 `AGENTS.md`——用户同意第 4 节的迁移的,包括从 `CLAUDE.md` 迁来的内容——处置,三种情形互斥:
+
+- **已有导入行** → 保留一行,删去其余导入行与全部旧式路径引用。
+- **没有导入行、有旧式路径引用** → 在第一处旧式路径引用的位置写导入行(该处在代码块里的,写在该代码块之后),删去全部旧式路径引用。
+- **两者都没有** → 新增导入行。
+
+用户拒绝第 4 节的迁移、`CLAUDE.md` 留有内容的,其中的导入行与旧式路径引用必须全部删去。
+
+删去旧式路径引用时,不论在哪个文件,它所在段落里的其他内容(别的项目约束)必须原样保留。
 
 **D 节 —— Lint.** **本节会安装依赖、改动构建脚本与 CI 配置,必须在草稿里单列,经用户确认后才执行。** 按探查结果分派,三种情形**互斥**:
 
@@ -72,7 +80,7 @@
 
 - 要插进目标指令文件的 `## Agent skills` 段(以及 Claude Code 在用时那行 `@AGENTS.md` 导入)。目标文件按第 4 节的规则定;既有 `CLAUDE.md` 含实质内容时,**第 4 节的迁移之问先于出草稿**——答案决定块写进哪个文件
 - `docs/agents/issue-tracker.md` 与 `docs/agents/docs-layout.md` 的内容
-- `capabilities.toml` 的新建或补写内容,以及要写进 `AGENTS.md` 的引用行与登记表「问 `docs-auto-merge` 取什么值时」一节的长期要求(C 节无需改动任何文件时不列)
+- `capabilities.toml` 的新建或补写内容,以及按 C 节要在 `AGENTS.md` 与 `CLAUDE.md` 里新增或删去的导入行与旧式路径引用,和要写进 `AGENTS.md` 的登记表「问 `docs-auto-merge` 取什么值时」一节的长期要求(C 节无需改动任何文件时不列)
 - B 节的 `.gitignore` 补行与施工记录移出索引(无需改动时不列)
 - D 节的接线清单:要安装的依赖、要新建或改动的配置与脚本、CI 步骤,以及存量报错按 lint-adoption.md 第 3 节的分类结果——要修的、按文件范围关闭的(各附约束与退役条件)、逐行豁免并建票的(D 节无需安装或改动任何文件时不列)
 
@@ -93,13 +101,13 @@ Windows 上不得用 symlink 代替导入——创建 symlink 需要管理员权
 按 `CLAUDE.md` 是否含实质内容分派,两种情形**互斥**:
 
 - **`CLAUDE.md` 不存在,或只是一行导入** → 块写进 `AGENTS.md`(不存在就建)。Claude Code 在用而垫片缺失时,补上那行导入。
-- **`CLAUDE.md` 含实质内容**(不止一行导入;**无论 `AGENTS.md` 是否存在**)→ **先问用户:是否把内容迁往 `AGENTS.md`、`CLAUDE.md` 改为一行导入?** 推荐迁移——单一来源,其余 agent 也读得到;两个文件各有内容时漂移已经发生,这一问正是收敛的机会。同意 → 迁移后块写进 `AGENTS.md`;拒绝 → 块写进 `CLAUDE.md`,`AGENTS.md` 除 C 节的引用行与上述长期要求外保持原样(存在不动;不存在时只为这两样新建;既有 `## Agent skills` 段的就地更新除外,见下)。迁移是内容搬家,**必须逐字搬运,不得顺手改写**。
+- **`CLAUDE.md` 含实质内容**(不止一行导入;**无论 `AGENTS.md` 是否存在**)→ **先问用户:是否把内容迁往 `AGENTS.md`、`CLAUDE.md` 改为一行导入?** 推荐迁移——单一来源,其余 agent 也读得到;两个文件各有内容时漂移已经发生,这一问正是收敛的机会。同意 → 迁移后块写进 `AGENTS.md`;拒绝 → 块写进 `CLAUDE.md`,`AGENTS.md` 除 C 节的导入行处置与上述长期要求外保持原样(存在不动;不存在时只为这两样新建;既有 `## Agent skills` 段的就地更新除外,见下)。迁移是内容搬家,**必须逐字搬运,不得顺手改写**;唯一的例外是其中的导入行与旧式路径引用,迁入后按 C 节处置。
 
-**`capabilities.toml` 的引用行一律写在 `AGENTS.md`,不随 `## Agent skills` 段的去向走**——全局指令要求没载入任何 skill 的 agent 也能从 `AGENTS.md` 找到它。
+**`capabilities.toml` 的导入行不随 `## Agent skills` 段写进 `CLAUDE.md`**,只按 C 节写在 `AGENTS.md`——全局指令「项目能力声明」节规定由项目根 `AGENTS.md` 导入,没载入任何 skill 的 agent 也能从 `AGENTS.md` 读到声明。
 
 **不得让两个文件各存一份相同内容。** 单一来源加导入;两份并存必然漂移,而没有任何检查会发现。
 
-**`## Agent skills` 段全仓库只许有一段。** 已有段时在它所在的那个文件里就地更新,不得在另一个文件另写一段——**段的既有位置优先于上面的分派**;仅当用户同意迁移时,段随内容一并迁入 `AGENTS.md`。没有段时才按分派新写。除迁移、C 节的引用行与上述长期要求外,不得改动该段之外的内容。
+**`## Agent skills` 段全仓库只许有一段。** 已有段时在它所在的那个文件里就地更新,不得在另一个文件另写一段——**段的既有位置优先于上面的分派**;仅当用户同意迁移时,段随内容一并迁入 `AGENTS.md`。没有段时才按分派新写。除迁移、C 节的导入行处置与上述长期要求外,不得改动该段之外的内容。
 
 段落形态:
 
