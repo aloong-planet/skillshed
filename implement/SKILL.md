@@ -5,7 +5,7 @@ description: 按 spec、ticket 或用户提出的改动要求实施开发并交�
 
 实施 spec 或 tickets 描述的工作。收口票按「收口票路径」节实施,不定风险档位;其余改动开工前必须完整读取 [risk-tiers.md](risk-tiers.md),按其定下风险档位(下称档位):轻档的按「轻档路径」节实施,标准档与核心档的依次执行「实现」「独立审查」「写下只有主 agent 知道的」「交付」四节。全程按「交付说明」节记下这次交付。开始前按全局指令「读项目词汇表 `CONTEXT.md`」查 CONTEXT.md,并读相关 ADR。
 
-开工前或实施中,有要与用户对齐的需求、验收条件或要做的决策的,不论走哪条路径、哪一档,都必须停下与用户对齐,再继续;没有的,不论哪一档,都不得为对齐而停下。
+开工前或实施中,有要与用户对齐的需求、验收条件或要做的决策的,不论走哪条路径、哪一档,都必须停下与用户对齐,再继续;没有的,不论哪一档,都不得为对齐而停下。按 [post-implementation-check.md](post-implementation-check.md)「留给用户决定」条留给用户决定的审查发现,不按本段停下,按该条处置。
 
 本 skill 写或改的代码注释与测试引用 spec 的,必须按 [requirement-identifiers.md](../to-spec/requirement-identifiers.md)「代码注释与测试里的引用」节写。
 
