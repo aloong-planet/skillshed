@@ -56,11 +56,11 @@ description: 按 spec、ticket 或用户提出的改动要求实施开发并交�
 
 ## 独立审查
 
-审查前运行通过后,必须完整读取 [post-implementation-check.md](post-implementation-check.md),按其判定是否送审、把改动交给独立审查、核对交回、处置发现并跑修复后运行,核心档的再按其判定是否复审。
+审查前运行通过后,必须完整读取 [post-implementation-check.md](post-implementation-check.md),按其判定是否送审、把改动交给独立审查、核对交回、处置发现并跑修复后运行。
 
 ## 写下只有主 agent 知道的
 
-发现处置完毕、有修复的其修复后运行通过、核心档要复审的复审也处置完毕之后,交出文档核对或交付之前,必须把只有主 agent 知道的写进持久文档:
+发现处置完毕、有修复的其修复后运行通过之后,交出文档核对或交付之前,必须把只有主 agent 知道的写进持久文档:
 
 - **spec**:本次改动定下或改变的行为,写进 `docs/specs/<slug>.md`(**不删**),使它描述的是**最终实现**而非最初设想(新增的边界条目、口径修订、Out of Scope 变化);改 `docs/specs/` 下的文件之前,必须完整读取 [spec-writing.md](../to-spec/spec-writing.md);留给用户决定的发现所涉的行为,按 [post-implementation-check.md](post-implementation-check.md)「留给用户决定」条不写。
 - **新拍的决策**(尤其实现期踩坑改向的)→ 按 [ADR-FORMAT](../domain-modeling/ADR-FORMAT.md) 写进 ADR。必须对照本次实现所得的证据,按 ADR-FORMAT「后果怎么写」节复核负面后果里记录的前提,改写得到验证或被推翻的那一条。

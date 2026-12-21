@@ -8,7 +8,7 @@ Every change that was not judged small took the same path: one independent revie
 
 ## Solution
 
-A change takes one of three tiers, set by what a mistake in it would cost. The agent assesses the tier and says why; when tickets are cut, each ticket is assessed then and carries its tier. The user may declare the tier instead, for one change or for everything, and a declaration decides. A light-tier change is reviewed by the main agent itself. A standard-tier change gets the one independent review. A core-tier change also has a test for every costly failure the spec states about the code it touches, and its fixes get a second review when they change product code. A project may also declare that a pull request which changes no executable content is merged once its CI passes, without waiting for its owner.
+A change takes one of three tiers, set by what a mistake in it would cost. The agent assesses the tier and says why; when tickets are cut, each ticket is assessed then and carries its tier. The user may declare the tier instead, for one change or for everything, and a declaration decides. A light-tier change is reviewed by the main agent itself. A standard-tier change gets the one independent review. A core-tier change also has a test for every costly failure the spec states about the code it touches, and its reviewer checks those tests. A project may also declare that a pull request which changes no executable content is merged once its CI passes, without waiting for its owner.
 
 ## Functional Requirements
 
@@ -29,6 +29,7 @@ Applies to every change carried out through `/implement`, other than a closeout 
 - risk-tiers::REQ-002/AC-04: The agent may raise a tier and never lowers one. When the reason for the tier stops holding while the change is being made, because the change reaches what REQ-001/AC-03 describes or a mistake in it is no longer cheap, the change goes on at the higher tier and the agent says so. It takes no tier below the one it assessed at the start or the one written in the ticket.
 - risk-tiers::REQ-002/AC-05: Under a declaration of the user's, the agent keeps the declared tier. Where it would have assessed a higher one, it says so, before it starts where that already shows and otherwise as soon as it shows, and the declared tier still applies.
 - risk-tiers::REQ-002/AC-06: The delivery note states the tier and where it came from: the agent's assessment, the ticket, or the user's declaration.
+- risk-tiers::REQ-002/AC-07: A change raised to the core tier after its review has handed back is not reviewed again to make up REQ-005/AC-02. The delivery note says that the review was handed over as for a change that is not core tier.
 
 ### risk-tiers::REQ-003 Alignment is decided apart from the tier
 
@@ -49,8 +50,6 @@ Applies to every change carried out through `/implement`, other than a closeout 
 
 - risk-tiers::REQ-005/AC-01: A core-tier change has a case for every entry under "Failure modes and boundaries" that states a costly failure in the sense of [project-documents::REQ-003/AC-01](project-documents.md) and concerns the code the change touched. The entries are those of the specs of the features that code implements, whether or not the change added or rewrote them. An entry that cannot be driven is a stated gap. The agent names these entries in its list of planned cases ([delivery-flow::REQ-004/AC-01](delivery-flow.md)).
 - risk-tiers::REQ-005/AC-02: The handoff to the reviewer says that the change is core tier. The reviewer checks AC-01 entry by entry: an entry with neither a case nor a stated gap is a finding. Its handback gives the number of entries it checked, beside the two numbers of [post-implementation-check::REQ-007/AC-03](post-implementation-check.md).
-- risk-tiers::REQ-005/AC-03: When the findings are handled and the run after the fixes has passed, the main agent looks at what the commits made since the one handed to the reviewer changed. Where they changed product code, a file whose executable content changed and that is neither a test nor data a test reads, those commits are handed once to an independent reviewer that does not inherit the conversation, with the commit handed over the first time as the start of the range. It reviews that range as [post-implementation-check::REQ-005](post-implementation-check.md) says and hands back as REQ-007 there says, and its findings are handled as REQ-008 there says.
-- risk-tiers::REQ-005/AC-04: A change has two reviews at most. What is changed after the second review is not reviewed, and neither are fixes after the first review that changed no product code. The delivery note states the range that was not reviewed ([post-implementation-check::REQ-008/AC-07](post-implementation-check.md)).
 - risk-tiers::REQ-005/AC-05: In everything else a core-tier change is treated as a standard-tier change.
 
 ### risk-tiers::REQ-006 Merging without approval where nothing executable changed
@@ -66,21 +65,19 @@ Applies to every change carried out through `/implement`, other than a closeout 
 
 ## Failure modes and boundaries
 
-1. **A change assessed as light reaches riskier code while it is being made.** The agent raises it and says so; the steps of the higher tier that it has not yet done are done before the delivery (REQ-002/AC-04).
+1. **A change assessed as light reaches riskier code while it is being made.** The agent raises it and says so; the steps of the higher tier that it has not yet done are done before the delivery (REQ-002/AC-04), except the core-tier handover once the review has handed back (REQ-002/AC-07).
 2. **The user declares a tier below the one the agent would assess.** The declared tier is taken. The agent says beforehand which tier it would have assessed, and the delivery note records the declaration (REQ-002/AC-05, AC-06).
 3. **A ticket's tier and a declaration of the user's differ.** The declaration applies (REQ-002/AC-03).
-4. **A ticket states no tier**, because it was cut before tiers existed or was written by hand. The agent that implements it assesses the tier (REQ-002/AC-02).
-5. **The fixes after the review change only tests, data a test reads, documents, or comments in JavaScript, TypeScript or Python files.** No second review (REQ-005/AC-03).
-6. **A fix made after the second review, or to a CI failure after it.** It is not reviewed, and the delivery note says so (REQ-005/AC-04).
-7. **The tool cannot send a sub-agent.** The main agent runs both reviews itself and the delivery note says they were not independent ([post-implementation-check::REQ-004/AC-04](post-implementation-check.md)).
-8. **A light-tier ticket of a feature cut into several tickets.** The main agent checks its acceptance items (REQ-004/AC-03). The feature's closeout, where it has one, checks the whole feature as before.
-9. **A repository whose Markdown is its product**, such as skills or instructions for agents. The script finds no executable content in a change to them, so such a change would qualify under REQ-006; the repository leaves that capability off, and every pull request waits for its owner (REQ-006/AC-01).
-10. **A change of comments only, in JavaScript, TypeScript or Python files.** The script finds the executable content unchanged, and REQ-006 applies to it as to a change of documents. In a file of any other type the script counts a changed comment as executable content. A comment that a tool reads, such as a test runner's environment line, a bundler's annotation or a coverage marker, is read by the script as a comment like any other: a change of such a comment alone merges under REQ-006 where the project declares the capability, and the pull request's CI is the check it passes.
-11. **A repository with no CI that pull requests trigger.** REQ-006/AC-02 cannot hold, and every pull request waits for the owner.
-12. **A CI run fails on a pull request that qualified under REQ-006.** It is not merged. After the fix the conditions are judged again on the new head; a fix that changed executable content waits for the owner.
-13. **A change edits the capability declaration.** The script counts it as executable content, so it is never merged under REQ-006 and waits for the owner.
-14. **A light-tier change decides behaviour for a feature that has no spec.** [project-documents::REQ-012/AC-05](project-documents.md) applies, as it does at any tier.
-15. **A pull request that changes only a project's instruction file, or a prototype under `docs/`.** The script reads every file under `docs/` and every Markdown file as holding no executable content, so the pull request qualifies under REQ-006 and merges without approval, unless a standing request of the user's names the file or a directory it is under (REQ-006/AC-08). The user is told so before the project turns the capability on (REQ-006/AC-07).
+4. **A ticket states no tier**, such as one written by hand. The agent that implements it assesses the tier (REQ-002/AC-02).
+5. **A fix to a finding of the review reaches what REQ-001/AC-03 describes in a standard-tier change.** The change goes on at the core tier, and the review is not repeated (REQ-002/AC-07).
+6. **A light-tier ticket of a feature cut into several tickets.** The main agent checks its acceptance items (REQ-004/AC-03). The feature's closeout, where it has one, checks the whole feature as before.
+7. **A repository whose Markdown is its product**, such as skills or instructions for agents. The script finds no executable content in a change to them, so such a change would qualify under REQ-006; the repository leaves that capability off, and every pull request waits for its owner (REQ-006/AC-01).
+8. **A change of comments only, in JavaScript, TypeScript or Python files.** The script finds the executable content unchanged, and REQ-006 applies to it as to a change of documents. In a file of any other type the script counts a changed comment as executable content. A comment that a tool reads, such as a test runner's environment line, a bundler's annotation or a coverage marker, is read by the script as a comment like any other: a change of such a comment alone merges under REQ-006 where the project declares the capability, and the pull request's CI is the check it passes.
+9. **A repository with no CI that pull requests trigger.** REQ-006/AC-02 cannot hold, and every pull request waits for the owner.
+10. **A CI run fails on a pull request that qualified under REQ-006.** It is not merged. After the fix the conditions are judged again on the new head; a fix that changed executable content waits for the owner.
+11. **A change edits the capability declaration.** The script counts it as executable content, so it is never merged under REQ-006 and waits for the owner.
+12. **A light-tier change decides behaviour for a feature that has no spec.** [project-documents::REQ-012/AC-05](project-documents.md) applies, as it does at any tier.
+13. **A pull request that changes only a project's instruction file, or a prototype under `docs/`.** The script reads every file under `docs/` and every Markdown file as holding no executable content, so the pull request qualifies under REQ-006 and merges without approval, unless a standing request of the user's names the file or a directory it is under (REQ-006/AC-08). The user is told so before the project turns the capability on (REQ-006/AC-07).
 
 ## Implementation Decisions
 
