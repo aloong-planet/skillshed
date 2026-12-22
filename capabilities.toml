@@ -17,7 +17,7 @@ enabled = false
 enabled = false
 
 [auto-merge]
-enabled = true
+enabled = false
 
 [theming]
 enabled = false

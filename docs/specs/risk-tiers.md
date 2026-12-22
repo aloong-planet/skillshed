@@ -8,7 +8,7 @@ Every change that was not judged small took the same path: one independent revie
 
 ## Solution
 
-A change takes one of three tiers, set by what a mistake in it would cost. The agent assesses the tier and says why; when tickets are cut, each ticket is assessed then and carries its tier. The user may declare the tier instead, for one change or for everything, and a declaration decides. A light-tier change is reviewed by the main agent itself. A standard-tier change gets the one independent review. A core-tier change also has a test for every costly failure the spec states about the code it touches, and its reviewer checks those tests. A delivered pull request is merged once its checks pass, without waiting for its owner, unless the project declares that off.
+A change takes one of three tiers, set by what a mistake in it would cost. The agent assesses the tier and says why; when tickets are cut, each ticket is assessed then and carries its tier. The user may declare the tier instead, for one change or for everything, and a declaration decides. A light-tier change is reviewed by the main agent itself. A standard-tier change gets the one independent review. A core-tier change also has a test for every costly failure the spec states about the code it touches, and its reviewer checks those tests. A delivered pull request can merge without waiting for its owner once its checks pass.
 
 ## Functional Requirements
 
@@ -54,13 +54,14 @@ Applies to every change carried out through `/implement`, other than a closeout 
 
 ### risk-tiers::REQ-006 Merging without approval
 
-- risk-tiers::REQ-006/AC-01: A delivered pull request is merged without waiting for its owner, at any tier and whether or not it changes executable content, unless the project declares the capability off in its capability declaration. A project that does not declare the capability has it on. A project that declares it off waits for the owner on every pull request.
-- risk-tiers::REQ-006/AC-02: The main agent merges a pull request itself, without asking, when all of these hold: the project has the capability on; the checks passed, that is every CI run on the pull request's head succeeded, or, in a repository with no CI that pull requests trigger, the full local run ([delivery-flow::REQ-001](delivery-flow.md)) passed on the delivered commit; the pull request's head is the commit that was handed over for delivery; the user has not asked to see this change before it merges; and [delivery-flow::REQ-002/AC-10](delivery-flow.md) does not hold the merge.
+- risk-tiers::REQ-006/AC-01: A delivered pull request is merged without waiting for its owner, at any tier and whether or not it changes executable content, unless the project declares the capability off in its capability declaration. A project that does not declare the capability has it on, except a project whose declaration still names the capability it replaced and not this one: for that project the capability is unconfirmed, the user is asked once, and the answer is written into the declaration in place of the old name.
+- risk-tiers::REQ-006/AC-02: The main agent merges a pull request itself, without asking, when all of these hold: the project has the capability on; the checks passed, that is every CI run on the pull request's head succeeded, or, in a repository with no CI that pull requests trigger, no command of the full local run ([delivery-flow::REQ-001/AC-03](delivery-flow.md)) failed; the pull request's head is the commit that was handed over for delivery; the user has not asked to see this change before it merges; the delivery note lists no rewrite of an ADR entry ([project-documents::REQ-009/AC-02](project-documents.md)); and [delivery-flow::REQ-002/AC-10](delivery-flow.md) does not hold the merge.
 - risk-tiers::REQ-006/AC-03: Where any of them does not hold, the merge waits for the user's approval ([delivery-flow::REQ-002/AC-06](delivery-flow.md)).
-- risk-tiers::REQ-006/AC-04: The delivery note of such a change says, before the pull request is opened, that it will be merged once its checks pass, under the project's declaration. After the merge the main agent tells the user the pull request's address, that it was merged without approval, and the merge commit.
+- risk-tiers::REQ-006/AC-04: The delivery note of such a change says, before the pull request is opened, that it will be merged once its checks pass, under the capability. After the merge the main agent tells the user the pull request's address, that it was merged without approval, and the merge commit.
 - risk-tiers::REQ-006/AC-05: The merge is made the way an approved merge is made.
 - risk-tiers::REQ-006/AC-07: When the capability is asked about, the user is told what it reaches: every delivered pull request, those that change code and those of the core tier among them, once the conditions of AC-02 hold. A user who turns it on is then asked which files or directories they want to see before a merge, and the answer is written as a standing request in the project's `AGENTS.md`, naming each file or directory.
 - risk-tiers::REQ-006/AC-08: The user asks to see a change before it merges (AC-02) either for one change, in the conversation, or as a standing request written where the agent's instructions are. A standing request that names files or directories holds for a pull request that changes any of them, whatever else the pull request changes, and that pull request waits for approval.
+- risk-tiers::REQ-006/AC-09: Whether the capability is on, and which standing requests to see a change first exist, are read from the default branch, not from the pull request. A pull request that turns the capability on, or removes a standing request, does not merge itself by it.
 
 ## Failure modes and boundaries
 
@@ -70,19 +71,18 @@ Applies to every change carried out through `/implement`, other than a closeout 
 4. **A ticket states no tier**, such as one written by hand. The agent that implements it assesses the tier (REQ-002/AC-02).
 5. **A fix to a finding of the review reaches what REQ-001/AC-03 describes in a standard-tier change.** The change goes on at the core tier, and the review is not repeated (REQ-002/AC-07).
 6. **A light-tier ticket of a feature cut into several tickets.** The main agent checks its acceptance items (REQ-004/AC-03). The feature's closeout, where it has one, checks the whole feature as before.
-7. **A repository with no CI that pull requests trigger.** Its check is the full local run, and a pull request merges under REQ-006 once that has passed on the delivered commit (REQ-006/AC-02).
-8. **A check fails on a pull request delivered under REQ-006.** It is not merged. After the fix the conditions are judged again on the new head.
-9. **A light-tier change decides behaviour for a feature that has no spec.** [project-documents::REQ-012/AC-05](project-documents.md) applies, as it does at any tier.
+7. **A check fails on a pull request delivered under REQ-006.** After the fix the conditions of REQ-006/AC-02 are judged again on the new head.
+8. **A light-tier change decides behaviour for a feature that has no spec.** [project-documents::REQ-012/AC-05](project-documents.md) applies, as it does at any tier.
 
 ## Implementation Decisions
 
 - The tier rules have one home, a reference file of `/implement` that `/to-tickets` also has the cutting agent read.
-- `/implement` opens by settling the tier: a declaration of the user's where one covers the change, otherwise the tier written in the ticket, otherwise the agent's own assessment. Its small-change path becomes the light-tier path.
+- `/implement` opens by settling the tier: a declaration of the user's where one covers the change, otherwise the tier written in the ticket, otherwise the agent's own assessment.
 - `/to-tickets` shows each ticket's tier in the breakdown it puts to the user, and the ticket templates carry a line for the tier and its reason.
 - The reviewer's entry-by-entry check is in the reference file of `/review-code` that both review skills have the reviewer read. `/tdd`'s list of planned cases names the entries of REQ-005/AC-01.
-- One capability ID in the registry of `/repo-scaffold` carries the merge of REQ-006. Its section holds only `enabled`. It is the one ID that counts as on where a project does not declare it; every other ID that is missing is unconfirmed.
-- `/github-ops`'s rule that a merge needs the user's explicit authorization gains the one exception of REQ-006. The delivery sub-agent still never merges.
-- What the user is told and asked before the capability is turned on (REQ-006/AC-07) is in the registry, with the capability's definition. What counts as a request to see a change first (REQ-006/AC-08) is with the conditions of the merge, in the delivery rules of `/implement`.
+- One capability ID in the registry of `/repo-scaffold` carries the merge of REQ-006. Its section holds only `enabled`.
+- `/github-ops`'s rule that a merge needs the user's explicit authorization gains the one exception of REQ-006. The delivery sub-agent never merges.
+- What the user is told and asked when the capability is asked about (REQ-006/AC-07) is in the registry, with the capability's definition. What counts as a request to see a change first (REQ-006/AC-08) is with the conditions of the merge, in the delivery rules of `/implement`.
 - A declaration that is to outlast a conversation is written where the agent's instructions are: a project's `AGENTS.md` for that project, the owner's global instructions for every project. Those files are the owner's; the global instructions are outside this repository, and their outline of the flow follows this spec.
 
 ## Out of Scope
@@ -91,5 +91,4 @@ Applies to every change carried out through `/implement`, other than a closeout 
 - A second reader of the agent's assessment of the tier. The user sees the tier in the reply and in the ticket breakdown, and may declare another.
 - A smaller model for the reviewer in any tier.
 - Running every test locally before a core-tier change is reviewed. The pull request's CI carries the full run.
-- Telling a comment that a tool reads from any other comment when judging executable content.
 - The tier of an executable change a closeout ticket makes. [closeout-path](closeout-path.md) decides its path.

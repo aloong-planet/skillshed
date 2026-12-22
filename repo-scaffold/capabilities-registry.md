@@ -1,6 +1,6 @@
 # 项目能力登记表
 
-`capabilities.toml` 里允许出现的全部 ID,以及每个 ID 的形态、字段、取值类型、默认值与含义。本文是 ID 定义的唯一正本;读写规则(必须先读、缺失即未确认、不得转述来源)以全局指令的「项目能力声明」节为准,此处不复述。
+`capabilities.toml` 里允许出现的全部 ID,以及每个 ID 的形态、字段、取值类型、默认值与含义。本文是 ID 定义的唯一正本;读写规则以全局指令的「项目能力声明」节为准,此处不复述,缺失时按默认值处理的 ID 见「默认值与推荐答案」节。
 
 ## 两种形态
 
@@ -33,9 +33,9 @@ enforced-by = ["pnpm lint"]
 
 ## 默认值与推荐答案
 
-下表每个 ID 都有一个默认值。段形态的默认值是 `enabled = false`,`auto-merge` 除外,它的默认值是 `enabled = true`。
+下表每个 ID 都有一个默认值,写在「ID 一览」的「默认值」列。
 
-`auto-merge` 是唯一缺失时按默认值处理的 ID:`capabilities.toml` 里没有这一项的(含文件不存在),按 `enabled = true` 处理,不算未确认。
+`auto-merge` 是唯一缺失时按默认值处理的 ID:`capabilities.toml` 里没有这一项的(含文件不存在),按默认值处理,不算未确认。唯一的例外:文件里有已删除的旧 ID `docs-auto-merge`、而没有 `auto-merge` 的,`auto-merge` 按未确认处理,不论 `docs-auto-merge` 写的是什么;用户答了之后,这一次按答案判,并把答案写成 `auto-merge` 一项、删去 `docs-auto-merge`,随当次改动提交。
 
 凡向用户问某个 ID 取什么值——`/repo-scaffold` 建立或补写声明时,或其他 skill 因该 ID 未确认而停下来问时——推荐答案一律按下列规则给出:
 
