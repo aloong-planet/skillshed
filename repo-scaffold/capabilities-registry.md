@@ -1,6 +1,6 @@
 # 项目能力登记表
 
-`capabilities.toml` 里允许出现的全部 ID,以及每个 ID 的形态、字段、取值类型、默认值与含义。本文是 ID 定义的唯一正本;读写规则(必须先读、缺失即未确认、不得转述来源)以全局指令的「项目能力声明」节为准,此处不复述。
+`capabilities.toml` 里允许出现的全部 ID,以及每个 ID 的形态、字段、取值类型、默认值与含义。本文是 ID 定义的唯一正本;读写规则以全局指令的「项目能力声明」节为准,此处不复述,缺失时按默认值处理的 ID 见「默认值与推荐答案」节。
 
 ## 两种形态
 
@@ -16,8 +16,8 @@ enforced-by = ["pnpm lint"]
 ```
 
 - `enabled`:布尔,必填。
-- `source`:该能力权威定义所在的仓库相对路径,路径或路径数组;`enabled = true` 时必填。
-- `enforced-by`:守住它的命令,命令数组,skill 执行验证时照它跑;`enabled = true` 时必填。没有任何命令守它时写 `[]`,表示它靠人守。
+- `source`:该能力权威定义所在的仓库相对路径,路径或路径数组;`enabled = true` 时必填,该 ID 的定义写明不写的除外。
+- `enforced-by`:守住它的命令,命令数组,skill 执行验证时照它跑;`enabled = true` 时必填,该 ID 的定义写明不写的除外。没有任何命令守它时写 `[]`,表示它靠人守。
 
 ## 取值类型
 
@@ -33,14 +33,16 @@ enforced-by = ["pnpm lint"]
 
 ## 默认值与推荐答案
 
-下表每个 ID 都有一个默认值。段形态的默认值一律是 `enabled = false`。
+下表每个 ID 都有一个默认值,写在「ID 一览」的「默认值」列。
+
+`auto-merge` 是唯一缺失时按默认值处理的 ID:`capabilities.toml` 里没有这一项的(含文件不存在),按默认值处理,不算未确认。唯一的例外:文件里有已删除的旧 ID `docs-auto-merge`、而没有 `auto-merge` 的,`auto-merge` 按未确认处理,不论 `docs-auto-merge` 写的是什么;用户答了之后,这一次按答案判,并把答案写成 `auto-merge` 一项、删去 `docs-auto-merge`,随当次改动提交。
 
 凡向用户问某个 ID 取什么值——`/repo-scaffold` 建立或补写声明时,或其他 skill 因该 ID 未确认而停下来问时——推荐答案一律按下列规则给出:
 
 - `client-framework`:按仓库的依赖与目录给。依赖里有 `electron` → `"electron"`;依赖里有 `@tauri-apps/*` 或仓库根有 `src-tauri/` → `"tauri"`;都没有、但仓库有产出原生客户端的工程(如 `*.xcodeproj`、`*.xcworkspace`,或 `Package.swift` 加 app 的 `Info.plist`)→ `"native"`;以上都没有 → 默认值 `"none"`;出现两种及以上迹象时不给推荐,列出各方的证据请用户定。
 - 其余 ID:默认值。
 
-推荐答案只用于提问,未经用户确认不得写入,也不得据此替用户判断能力是否启用。文件里缺失的 ID 如何处理,以全局指令的「项目能力声明」节为准。
+推荐答案只用于提问,未经用户确认不得写入,也不得据此替用户判断能力是否启用。文件里缺失的 ID 如何处理,`auto-merge` 按上文,其余以全局指令的「项目能力声明」节为准。
 
 ## ID 一览
 
@@ -53,7 +55,7 @@ enforced-by = ["pnpm lint"]
 | `lint` | 段 | 有 linter 且已接入验证网关;`source` 指 linter 配置文件 | 无 | `enabled = false` |
 | `e2e-suite` | 段 | 有端到端测试且已接入验证网关;`source` 指端到端测试的配置文件 | 无 | `enabled = false` |
 | `mutation-testing` | 段 | 对测试做变异检验;条文与适用范围见 review-tests 的 [mutation-testing.md](../review-tests/mutation-testing.md)。`source` 指记录项目采用这一做法的文档(如 ADR);这一做法靠人守,`enforced-by` 写 `[]` | 无 | `enabled = false` |
-| `docs-auto-merge` | 段 | 不改动可执行内容的 PR,在其 CI 全部通过等条件成立时不等用户批准即合并;条件与做法见 implement 的 [delivery-and-feedback.md](../implement/delivery-and-feedback.md)「合并」节「不经批准的合并」一条。`source` 指记录项目采用这一做法的文档(如 ADR);没有命令守它,`enforced-by` 写 `[]` | 无 | `enabled = false` |
+| `auto-merge` | 段 | 交付的 PR,在其检查通过等条件成立时不等用户批准即合并,改动可执行内容的与各风险档位的都在内;条件与做法见 implement 的 [delivery-and-feedback.md](../implement/delivery-and-feedback.md)「合并」节「自动合并」一条。只写 `enabled` 一个字段,不写 `source` 与 `enforced-by` | 无 | `enabled = true` |
 | `theming` | 段 | 界面颜色由主题变量驱动,且至少有一个主题维度(明暗、多套配色、对比度等);有哪些维度以主题样式文件为准,`source` 指主题样式文件 | 无 | `enabled = false` |
 | `macos-distribution` | 段 | 项目对外分发 macOS 安装包;怎么打包按下文的实现指南分派,`source` 指项目的签名与公证运维手册,`enforced-by` 填发布门禁命令。专属子表见下 | `client-framework` 为 `"electron"`、`"tauri"` 或 `"native"` | `enabled = false` |
 
@@ -61,11 +63,11 @@ enforced-by = ["pnpm lint"]
 
 「前提」列写了条件的 ID,只在条件成立时适用,条件不成立时不适用;「前提」为「无」的 ID 总是适用。适用与不适用的 ID 各自怎样写、怎样读,以全局指令的「项目能力声明」节为准。
 
-### 问 `docs-auto-merge` 取什么值时
+### 问 `auto-merge` 取什么值时
 
-向用户问 `docs-auto-merge` 取什么值时,提问里必须写明启用后哪些改动不等用户批准即合并:按 implement 的 [full-verification-gate.md](../implement/full-verification-gate.md)「可执行内容变没变」条判为可执行内容没有变的全部改动。提问里必须点明其中包括:项目的指令文件(如 `AGENTS.md`、`CLAUDE.md`);`docs/` 下的全部文件,原型及其脚本与样式在内;只改了注释的 JS/TS 与 Python 文件。
+向用户问 `auto-merge` 取什么值时,提问里必须写明启用后哪些改动不等用户批准即合并:交付的全部 PR,改代码的与核心档的在内,只要 implement 的 [delivery-and-feedback.md](../implement/delivery-and-feedback.md)「合并」节「自动合并」一条的条件成立;仓库没有由 PR 触发的 CI 的,检查指本地的完整运行。
 
-用户答启用的,必须接着问上面点明的各类文件里有没有要在合并之前先看的。有的,必须在项目的 `AGENTS.md` 里写一条长期要求:改动这些文件的 PR 在合并之前先给用户看,文件或目录逐一点名。
+用户答启用的,必须接着问有没有要在合并之前先看的文件或目录。有的,必须在项目的 `AGENTS.md` 里写一条长期要求:改动这些文件的 PR 在合并之前先给用户看,文件或目录逐一点名。
 
 ### `macos-distribution` 的实现指南
 

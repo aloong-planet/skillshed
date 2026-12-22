@@ -16,7 +16,7 @@ enabled = false
 [mutation-testing]
 enabled = false
 
-[docs-auto-merge]
+[auto-merge]
 enabled = false
 
 [theming]
