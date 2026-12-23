@@ -8,7 +8,7 @@ An update feed or a website named a new version whose installers were not there 
 
 ## Solution
 
-Whoever releases a version changes the pointers to it last, once every file they will point to has been read back the way a user downloads it.
+Whoever releases a version checks, the way a user downloads them, the files that the pointers to the latest version lead to.
 
 ## Functional Requirements
 

@@ -8,7 +8,7 @@ The same few decisions about how a feature behaves came up in project after proj
 
 ## Solution
 
-The choices the user has settled stand in one skill. An agent reads them before it decides how such logic behaves, follows them, and does not ask the user again. A project can still choose otherwise, and says so.
+The choices the user has settled stand in one skill. An agent reads them before it decides how such logic behaves, follows them, and does not ask the user again.
 
 ## Functional Requirements
 
@@ -52,4 +52,4 @@ Applies to a feature that sends mail or messages or places calls on the user's b
 ## Out of Scope
 
 - What each choice leaves open: which model is used, its prompts and its output; how a failure is shown, recorded and retried; the default of each preference, whether the user is told of it and whether the corrected value is written back; what counts as private information and how it is taken out; how the user is asked for the address. The project decides these.
-- Choices about an action that another skill carries out. They stand in that skill, where whoever takes the action reads them: [interface-requirements](interface-requirements.md) and [latest-version-pointers](latest-version-pointers.md).
+- Choices about an action that another skill carries out. They stand in that skill, where whoever takes the action reads them: those about languages in `/i18n` ([SKILL.md](../../i18n/SKILL.md)), and those that [interface-requirements](interface-requirements.md) and [latest-version-pointers](latest-version-pointers.md) describe in the skills they name.
