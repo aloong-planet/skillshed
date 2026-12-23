@@ -51,7 +51,7 @@
 3. commit(**无 AI 署名**)+ push。**默认分支若配了 required status checks,直推会被拒**(见 [SKILL.md](SKILL.md) 第 5 节),此时版本号变更也走 PR,合并后再打 tag。
 4. 打 tag + push tag(正式版 tag 或预发布 tag,见本文「发版 / Release 标准」)。tag 推送不受分支规则影响。
 5. **盯 CI 到完成**:必须按 [ci-watch.md](ci-watch.md) 执行。
-6. **下载 Release 产物独立验证**(不只信 CI 绿):逐个平台的产物下载下来实际检查。macOS 安装包按本文「发版 / Release 标准」开头的能力开关处理——启用时按 macOS 指南中发版时的 macOS 步骤验。
+6. **下载 Release 产物独立验证**(不只信 CI 绿):逐个平台的产物下载下来实际检查。随这个 Release 一起生效的最新版指针(见「更新最新版指针」节),必须在 Release 发布后经用户的下载地址取回核对:它写的版本是本次的,它指向的每个文件都下载得到,且大小或哈希与发布的一致;有一项不符的,必须判定这次发布失败,并立即报告用户。macOS 安装包按本文「发版 / Release 标准」开头的能力开关处理——启用时按 macOS 指南中发版时的 macOS 步骤验。
 7. **写 Release note(约定:CI 验证通过后主动做,不等用户开口)**:
    - CI `conclusion=success` 且第 6 步产物验证通过后,**主动提醒用户**"该更新 release note 了"。
    - 照 `release-note-template.md` 拟稿,自动填好下载表/安装提示/changelog 链接等固定部分;macOS 段按本文「发版 / Release 标准」开头的能力开关处理。
