@@ -7,6 +7,8 @@ description: 按 spec、ticket 或用户提出的改动要求实施开发并交�
 
 开工前或实施中,有要与用户对齐的需求、验收条件或要做的决策的,不论走哪条路径、哪一档,都必须停下与用户对齐,再继续;没有的,不论哪一档,都不得为对齐而停下。按 [post-implementation-check.md](post-implementation-check.md)「留给用户决定」条留给用户决定的审查发现,不按本段停下,按该条处置。
 
+要写或改代码的,不论走哪条路径、哪一档,定成功标准之前都必须先调 `/feature-decisions`;改动涉及其中某项决策的,必须按该 skill 定成功标准,这项决策不算上一段所说的要做的决策。
+
 本 skill 写或改的代码注释与测试引用 spec 的,必须按 [requirement-identifiers.md](../to-spec/requirement-identifiers.md)「代码注释与测试里的引用」节写。
 
 本 skill 写或改的测试,凡是测试命令会运行的,都不得读取惰性文件:判定可执行内容变没变时把惰性文件判为不影响测试命令,以此为前提(惰性文件与测试命令的界定见 [full-verification-gate.md](full-verification-gate.md)「测试命令与惰性文件」条)。要校验惰性文件的内容(如 README 与站点页面一致),必须做成每次都照跑的检查命令,不得做成这样的测试。
