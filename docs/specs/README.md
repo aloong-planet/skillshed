@@ -16,6 +16,7 @@ Persistent specs of confirmed requirements for these skills; one-off working rec
 | [Pointers to the latest version](latest-version-pointers.md) | When a release may change the update feeds and the latest version a website shows |
 | [Shared interface requirements](interface-requirements.md) | What an interface change does with fonts, sizes and radii, and with animations when the system asks for less motion |
 | [Risk tiers](risk-tiers.md) | Which of three tiers a change takes and who sets it, what the light and the core tier do differently, and when a pull request merges without approval |
+| [Writing rules for skills](skill-writing.md) | When a rule is added to a skill, and when one is removed |
 
 ## Invariants
 
