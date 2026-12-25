@@ -16,8 +16,8 @@ Whoever adds a rule first shows what goes wrong without it, looks at the rules t
 
 Applies whenever a rule is about to be added to a skill, a file it refers to or the explanatory text of an asset, and to an `AGENTS.md` reviewed against `/skill-policy`.
 
-- skill-writing::REQ-001/AC-01: Before a rule is added, the writer states the specific case in which a reader without it does the wrong thing, and why the code, the configuration, the project's documents and the rules already loaded do not prevent that. Where the writer cannot state it, the rule is not added.
-- skill-writing::REQ-001/AC-02: Where the user asked for that very rule and the writer cannot state the case, the writer says so and the user decides.
+- skill-writing::REQ-001/AC-01: Before a rule is added, the writer states the specific case in which a reader without it does the wrong thing, and why the code, the configuration, the project's documents and the rules already loaded do not prevent that. The case has happened, and the writer can say when. An imagined case counts only where the damage could not be undone, such as lost data, a leak or something published. Where the writer cannot state a case, the rule is not added.
+- skill-writing::REQ-001/AC-02: A rule the user asked for by name is added. Where the writer cannot state a case for it, the writer tells the user, unless the rule records a choice of the user's that a reader has no other way to learn, such as which tool to use.
 - skill-writing::REQ-001/AC-03: Where changing an existing rule on the same matter prevents the case, that rule is changed and none is added.
 - skill-writing::REQ-001/AC-04: Where an existing rule already states what is needed and was not followed, it is not stated again. The writer tells the user why it was not followed.
 
