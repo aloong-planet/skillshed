@@ -17,12 +17,14 @@ The agent works out from a finished run how many machines to use, and divides th
 Applies to the jobs that run tests in a project's checking workflow, once a new gate has gone live and whenever the time the CI takes is to be cut.
 
 - divided-test-jobs::REQ-001/AC-01: The agent chooses the number of machines, one included, for which the minutes of the whole run plus the number of machines is smallest, and the larger number where two sums are equal. At one machine the job stays as it is.
-- divided-test-jobs::REQ-001/AC-02: The minutes for each number are worked out from the latest run in which every product job ran and passed at the first attempt. A machine takes the whole of the job's time outside its tests, and the time of the tests that the test framework's own rule gives to that machine.
+- divided-test-jobs::REQ-001/AC-02: The minutes for each number are worked out from the latest run that was not run again and in which every product job ran and passed. Where its log does not give the durations of the tests, the agent first has the test command print them, and takes a run after that change.
 - divided-test-jobs::REQ-001/AC-03: Where several jobs run tests, their numbers are chosen together, and the sum counts the machines of all of them.
-- divided-test-jobs::REQ-001/AC-04: Where the repository's CI minutes are billed, the agent tells the user how many more minutes each run would be billed, every machine rounded up to a whole minute, and changes the job only after the user agrees.
-- divided-test-jobs::REQ-001/AC-05: Where the job waited more than a minute for a machine in two or more of the latest five runs that ran it, the agent tells the user how long it waited and whether another kind of machine would do, and changes the job only after the user agrees.
+- divided-test-jobs::REQ-001/AC-04: Where the job is to run on two machines or more and the repository's CI minutes are billed, the agent tells the user how many more minutes each run would be billed, every machine rounded up to a whole minute, and changes the job only after the user agrees.
+- divided-test-jobs::REQ-001/AC-05: Where the job is to run on two machines or more and it waited more than a minute for a machine in two or more of the latest five runs that ran it, the agent tells the user how long it waited and whether another kind of machine would do, and changes the job only after the user agrees.
 - divided-test-jobs::REQ-001/AC-06: How many tests one machine runs at a time does not change.
 - divided-test-jobs::REQ-001/AC-07: Where the tests get a job of their own (divided-test-jobs::REQ-003/AC-05), the job they leave counts as one of the machines. At two machines the tests then run undivided in their own job.
+- divided-test-jobs::REQ-001/AC-08: The minutes of a run last from the start of its first job to the end of its last, in the order that their `needs` give, without any wait for a machine. A divided job takes the time of its slowest machine, a job that the tests were taken out of (divided-test-jobs::REQ-003/AC-05) the time of the steps it keeps, and every other job the time it took in the run of divided-test-jobs::REQ-001/AC-02.
+- divided-test-jobs::REQ-001/AC-09: A machine takes the job's time outside its tests, the steps that the tests do not need left out, plus the durations of the tests that the test framework's own rule gives to it, added up and divided by the number of tests it runs at a time.
 
 ### divided-test-jobs::REQ-002 Every test still runs
 
