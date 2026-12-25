@@ -80,8 +80,8 @@ Applies to the document check that ends a change. A closeout ticket hands nothin
 - project-documents::REQ-005/AC-05: The sub-agent reads the ticket and the delivery note first, to find what to check and not as evidence. It checks against the code each sentence the change added or rewrote, its own included, and searches the documents, in each language they use, for the older sentences that state a fact the change altered. It may rewrite only Markdown files of the checkout that no test reads; a file for which this cannot be told counts as read. It does not commit, and hands back whatever needs another file changed.
 - project-documents::REQ-005/AC-06: The handback is the sentences it changed and why, what it could not change, where the code may be wrong, and the terms it searched for. No report is written.
 - project-documents::REQ-005/AC-07: On the handback the main agent first checks that the checkout is on the branch it handed over and that the commit of AC-04 is still in its history; if not, it changes nothing and tells the user. It undoes any commit the sub-agent made, keeping its changes, restores each changed file the sub-agent may not change, and tells the user. A sub-agent that ends without a handback is sent once more; if that fails too, the main agent tells the user.
-- project-documents::REQ-005/AC-08: After a check has handed back, it is handed over again only where a later fix changes behaviour the documents state. Its range is then the fix.
 - project-documents::REQ-005/AC-09: Before the main agent commits the document changes a sub-agent left, it judges whether each is true. A statement left untrue is corrected, and a deleted one that still holds is restored. This does not apply when the main agent ran the check itself.
+- project-documents::REQ-005/AC-11: After a check has handed back, it is handed over again only where a later fix changes behaviour the documents state. Its range is then the fix.
 
 ### project-documents::REQ-007 Which decisions get an ADR (direct acceptance)
 
@@ -168,7 +168,7 @@ A code comment or a test that cites a spec gives the full identifier of the entr
 
 1. **The tool cannot choose a sub-agent's model or effort.** The sub-agent runs on what the tool gives it; the check is still handed over (REQ-005/AC-02, AC-03).
 2. **The sub-agent changed code.** Its change is restored from the commit made before the handover, so nothing the main agent wrote is lost with it, and the user is told (REQ-005/AC-04, AC-07).
-3. **The check finds that the implementation, not a document, is wrong.** It is a finding handed back; the main agent fixes the code through the implementation steps, and REQ-005/AC-08 says whether the check is handed over again (REQ-005/AC-05).
+3. **The check finds that the implementation, not a document, is wrong.** It is a finding handed back; the main agent fixes the code through the implementation steps, and REQ-005/AC-11 says whether the check is handed over again (REQ-005/AC-05).
 4. **An existing spec has a testing-decisions section and the change does not rewrite it.** It stays. `/tdd` no longer reads it for seams (REQ-002/AC-03, AC-05).
 5. **A prototype exists for a surface and the change alters that surface without adding one.** The change is implemented directly; the prototype is neither updated nor marked (REQ-004/AC-02, AC-03).
 6. **A change adds a new state to an existing surface (an empty state, a notice, a degraded form).** It adds no surface, so it needs no prototype unless more than one form is being weighed (REQ-004/AC-01).
@@ -190,7 +190,7 @@ A code comment or a test that cites a spec gives the full identifier of the entr
 ## Implementation Decisions
 
 - The `features-catalog` skill keeps its name and keeps the closing document check; its selector describes the check only. Renaming it is left to the redesign of the flow.
-- That skill is one file: handing over, the check, checking the handback, and the full-feature closeout, which a closeout ticket's own session runs.
+- That skill is one file: handing over, the check, checking the handback, and the full-feature closeout.
 - The wording for the model tier follows the rule already used for handing the CI wait to a sub-agent, and the wording for effort follows the rule `/research` already used for its gatherer, so the three rules read alike.
 - The fixed names that existed only for catalogue pages leave the artifact-name tables; "In one line" is in the table of fixed names for `/to-spec`'s spec-writing file, which holds the specs index template. `scripts/check-artifact-names.mjs` checks that table against that file.
 - The rules for ADRs stay in domain-modeling's `ADR-FORMAT.md`, the one place the other skills point to, which also says what the index declaration states. How sentences and characters are counted is defined once, in the header of the check script, and `ADR-FORMAT.md` points to it.
