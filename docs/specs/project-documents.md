@@ -82,6 +82,7 @@ Applies to the document check that ends a change. A closeout ticket hands nothin
 - project-documents::REQ-005/AC-07: On the handback the main agent first checks that the checkout is on the branch it handed over and that the commit of AC-04 is still in its history; if not, it changes nothing and tells the user. It undoes any commit the sub-agent made, keeping its changes, restores each changed file the sub-agent may not change, and tells the user. A sub-agent that ends without a handback is sent once more; if that fails too, the main agent tells the user.
 - project-documents::REQ-005/AC-09: Before the main agent commits the document changes a sub-agent left, it judges whether each is true. A statement left untrue is corrected, and a deleted one that still holds is restored. This does not apply when the main agent ran the check itself.
 - project-documents::REQ-005/AC-11: After a check has handed back, it is handed over again only where a later fix changes behaviour the documents state. Its range is then the fix.
+- project-documents::REQ-005/AC-12: The check judges what the change added to `CONTEXT.md` or rewrote in it against the rules of domain-modeling's `CONTEXT-FORMAT.md` on what may be taken in, how it is worded and which forms are forbidden.
 
 ### project-documents::REQ-007 Which decisions get an ADR (direct acceptance)
 
