@@ -101,7 +101,7 @@ cp ~/.claude/skills/electron-scaffold/assets/smoke.sh.template <项目>/scripts/
 
 - **userData 每例隔离**:`launch` 传 `--user-data-dir=<临时目录>`(Electron 认这个 Chromium 开关,实测含锁与缓存全部隔离)。旧数据迁移场景靠预置 fixture 到该目录覆盖。
 - **fixture 数据根必传,做成必填参数**:launch 助手的 `home` 用必填签名,靠 typecheck 拦漏传——但**前提是 e2e 目录真的在 tsconfig 里**。agentshed 教训:两个 tsconfig 都不含 `e2e/`,Playwright 运行时只剥类型不检查,整个目录从未被 typecheck,必填守卫形同虚设还自以为有;纳入后既有代码 0 错误,成本为零。**初始化时就把 `e2e/**/*.ts` 和 `playwright.config.ts` 写进 tsconfig include。**
-- **`workers: 1`(保守默认)**:userData 已按例隔离时,锁本不互撞;串行防的是多 Electron 实例并行的资源抖动放大时序 flake。若有任何用例共享 userData 或读真实数据根,则**必须**串行。
+- **`workers: 1`(保守默认)**:userData 已按例隔离时,锁本不互撞;串行防的是多 Electron 实例并行的资源抖动放大时序 flake。若有任何用例共享 userData 或读真实数据根,则**必须**串行。CI 因串行变慢的,不得为此调大 `workers`,必须按 github-ops 的 [checks-gate.md](../github-ops/checks-gate.md) 第 6 节判 e2e job 拆到几台机器上。
 - **globalSetup 接静音**:darwin 上跑 `quiet-electron.sh` 并设 `ELECTRON_OVERRIDE_DIST_PATH`(worker 继承 env);launch 的 env 里注入 `<APP>_NO_FOREGROUND`。Linux/CI 无 Dock,守卫住 platform 即天然空操作。
 - **启动 app 只经同一个 launch 助手**:所有用例必须经同一个 launch 助手启动 app,不得在用例或别的 helper 里直接调用
   Playwright 的 `_electron.launch`;上面几条对启动的要求(userData 每例隔离、fixture 数据根必传、静音变量)只在

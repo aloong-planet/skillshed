@@ -22,22 +22,24 @@ test('every consumer runs for a shared input and every command runs for unknown 
   }
 })
 
-test('Skillshed selects only consumers of each repository input across its seven suites', () => {
+test('Skillshed selects only consumers of each repository input across its eight suites', () => {
   const declarations = readInputs(readFileSync(new URL('../local-test-inputs.json', import.meta.url), 'utf8'))
   const route = 'node --test implement/local-route.test.mjs implement/delivery-flow.test.mjs'
   const adr = 'node --test domain-modeling/project-documents.test.mjs'
   const spec = 'node --test to-spec/project-documents-spec-check.test.mjs'
   const pins = 'node --test github-ops/check-action-pins.test.mjs'
+  const divided = 'node --test github-ops/divided-test-job.test.mjs'
   const scope = 'node --test implement/change-scope.test.mjs'
   const ci = 'node --test github-ops/assets/ci-routing/ci-routing.test.mjs github-ops/assets/ci-routing/routing-rules.test.mjs'
   const packaging = 'node --test electron-scaffold/assets/mac-packaging.test.cjs'
-  const commands = [scope, route, pins, adr, spec, ci, packaging]
+  const commands = [scope, route, pins, divided, adr, spec, ci, packaging]
   for (const [path, runs] of [
     ...commands.flatMap(command => command.slice('node --test '.length).split(' ').map(path => [path, [command]])),
     ['domain-modeling/check-adr.mjs', [adr]],
     ['to-spec/check-spec.mjs', [spec]],
     ['github-ops/assets/ci-routing/ci-gate.mjs', [ci]],
     ['github-ops/check-action-pins.mjs', [pins]],
+    ['github-ops/assets/divided-test-job.yml', [divided]],
     ['scripts/test-support/scratch-repos.mjs', [route, adr, spec]],
     ['github-ops/assets/ci-routing/ci-scope.mjs', [route, ci]],
     ['github-ops/assets/ci-routing/routing.json', [ci]],

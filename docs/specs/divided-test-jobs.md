@@ -1,0 +1,52 @@
+# Divided test jobs
+
+> Related: `/github-ops` ([SKILL.md](../../github-ops/SKILL.md), [checks-gate.md](../../github-ops/checks-gate.md), [divided-test-job.yml](../../github-ops/assets/divided-test-job.yml)) · `/electron-scaffold` ([electron-testing.md](../../electron-scaffold/electron-testing.md))
+
+## Problem Statement
+
+Some tests have to run one at a time: several browsers or desktop apps open at once compete for the same machine. A project with many of them has one CI job that takes longer than all the others, and every pull request waits for it. Divided by hand between several machines, such a job can leave a part of the tests out, and the CI passes all the same.
+
+## Solution
+
+The agent works out from a finished run how many machines to use, and divides the job by a template that hands each machine its share of the tests. To the rest of the CI the job stays what it was, and the pull request that divides it shows that every test still runs.
+
+## Functional Requirements
+
+### divided-test-jobs::REQ-001 How many machines a test job runs on
+
+Applies to the jobs that run tests in a project's checking workflow, once a new gate has gone live and whenever the time the CI takes is to be cut.
+
+- divided-test-jobs::REQ-001/AC-01: The agent chooses the number of machines, one included, for which the minutes of the whole run plus the number of machines is smallest, and the larger number where two sums are equal. At one machine the job stays as it is.
+- divided-test-jobs::REQ-001/AC-02: The minutes for each number are worked out from the latest run in which every product job ran and passed at the first attempt. A machine takes the whole of the job's time outside its tests, and the time of the tests that the test framework's own rule gives to that machine.
+- divided-test-jobs::REQ-001/AC-03: Where several jobs run tests, their numbers are chosen together, and the sum counts the machines of all of them.
+- divided-test-jobs::REQ-001/AC-04: Where the repository's CI minutes are billed, the agent tells the user how many more minutes each run would be billed, every machine rounded up to a whole minute, and changes the job only after the user agrees.
+- divided-test-jobs::REQ-001/AC-05: Where the job waited more than a minute for a machine in two or more of the latest five runs that ran it, the agent tells the user how long it waited and whether another kind of machine would do, and changes the job only after the user agrees.
+- divided-test-jobs::REQ-001/AC-06: How many tests one machine runs at a time does not change.
+- divided-test-jobs::REQ-001/AC-07: Where the tests get a job of their own (divided-test-jobs::REQ-003/AC-05), the job they leave counts as one of the machines. At two machines the tests then run undivided in their own job.
+
+### divided-test-jobs::REQ-002 Every test still runs
+
+- divided-test-jobs::REQ-002/AC-01: However entries are added to the list of machines or taken from it, each test runs on one machine and on no other. Tests that prepare the others, such as a setup project of Playwright, run on every machine.
+- divided-test-jobs::REQ-002/AC-02: Where the matrix has a second key beside the machine, the job fails before it runs any test.
+- divided-test-jobs::REQ-002/AC-03: A machine that is run again without the others has the share it had.
+- divided-test-jobs::REQ-002/AC-04: A pull request that divides a job, or changes how a divided job's tests are handed out, adds and removes no test. Its description gives the number of tests the job ran before and the number each machine reports; these add up to it, with the tests that every machine runs counted once.
+
+### divided-test-jobs::REQ-003 To the rest of the CI, a divided job is one job
+
+- divided-test-jobs::REQ-003/AC-01: The job's id, the changes that select it, the gate and the required check stay as they were. The gate fails when one of the machines fails.
+- divided-test-jobs::REQ-003/AC-02: When one machine fails, the others finish.
+- divided-test-jobs::REQ-003/AC-03: Each machine uploads its report under a name of its own.
+- divided-test-jobs::REQ-003/AC-04: The command that runs the tests stays the one the workflow had. Where no share is given, it runs every test.
+- divided-test-jobs::REQ-003/AC-05: Where a job also does work that its tests do not need, such as type-checking, the tests first get a job of their own, and that job is the one divided.
+
+## Failure modes and boundaries
+
+1. **A test fails, and only the machines that failed are run again.** The run passes only once that test has passed (divided-test-jobs::REQ-002/AC-03).
+2. **An entry is taken out of the middle of the list of machines, or added with any other number** (divided-test-jobs::REQ-002/AC-01).
+3. **The tests are to run in two environments, such as two operating systems or two versions of Node.** Each environment has a divided job of its own (divided-test-jobs::REQ-002/AC-02).
+
+## Out of Scope
+
+- Evening out the machines by the time their tests take. The test frameworks divide by the number of tests or of files, and dividing by time needs the durations of earlier runs to be kept from one run to the next.
+- Merging the machines' reports into one. A failure is read in the report of the machine it happened on.
+- Tests whose framework cannot run one share of them. A list of tests kept by hand for each machine leaves out every test that nobody adds to it.

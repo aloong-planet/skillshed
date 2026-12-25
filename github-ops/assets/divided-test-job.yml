@@ -1,0 +1,35 @@
+# A product job of the CI workflow whose tests are divided between several machines (the github-ops skill,
+# checks-gate.md section 6). Comments (1) to (4) mark what dividing adds or changes; the rest of the job stays as it was.
+jobs:
+  app-e2e:
+    name: End-to-end tests
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    # (1) One entry per machine and no other key. A failure on one machine must not cancel the others.
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3]
+    steps:
+      # ... check out, install and build as before, on every machine
+
+      # (2) TEST_SHARD is this machine's share of the tests, such as 2/3. GitHub counts the machines, so the shares cover
+      # every test however the list changes. With a second key each test would run for only one of its values: the job stops.
+      - name: Share of the tests
+        run: |
+          if ${{ contains(join(matrix.*), ',') }}; then echo "::error::A second matrix key would leave tests out"; exit 1; fi
+          echo "TEST_SHARD=$((${{ strategy.job-index }} + 1))/${{ strategy.job-total }}" >> "$GITHUB_ENV"
+
+      # (3) The command stays as it was. Its script in package.json hands the share to the test framework (Playwright,
+      # Vitest and Jest take --shard, Node takes --test-shard), and without a share runs every test:
+      #   "e2e": "playwright test ${TEST_SHARD:+--shard=$TEST_SHARD}"
+      - run: pnpm e2e
+
+      # (4) Each machine uploads its report under its own name.
+      - if: failure()
+        uses: actions/upload-artifact@<40-hex commit> # v<x.y.z>
+        with:
+          name: playwright-report-${{ matrix.machine }}
+          path: playwright-report/
+          retention-days: 7
