@@ -81,6 +81,7 @@ git log --oneline origin/main..HEAD   # 本分支相对 main 到底带了哪些 
   - 退出码为 1 的:报出的违规全是 spec 超出上限(输出里写 `over the cap` 的那几条)、且 PR 描述为其中每一份 spec 写明了用户明确同意它超限的原话的,不因这些违规停下,照常执行本条其余各项;其余的不得合并,必须把它报出的违规报告用户。
   - 退出码为 2 的,不得当作通过,必须排除它报出的原因后重跑,排除不了的报告用户。
   - 判为属该节所列内容的待判行,是本条核对的一条发现,必须在合并前修掉:改之前完整读取 spec-writing.md,修完对新的 PR 头重新执行本条。修完后必须按本节其余各条合并,不得只因这条发现改为等用户授权。
+- **把测试拆到几台机器的 PR,合并前先核对没有漏跑**:PR 把跑测试的 job 拆到几台机器,或改动了拆开的 job 怎样把用例分给各台的,不论按授权还是按「唯一的例外」一条合并,合并之前都必须按 [checks-gate.md](./checks-gate.md) 第 6 节「核对没有漏跑」核对。
 
 判据:执行合并前说得出用户是在哪一句话里批准了**这一个** PR;按例外合并的,说得出每一项条件是由什么核实成立的。
 
@@ -100,6 +101,7 @@ git log --oneline origin/main..HEAD   # 本分支相对 main 到底带了哪些 
 - **门禁 = 检查 workflow + 把它的 `CI gate` 设为必需的分支规则**,缺一不可。发版 workflow 不算门禁——它只在打 tag 时触发。判据是 checks-gate.md 第 1 节「存在性判据」那条检索,无输出即没有门禁。
 - **门禁 workflow 至少跑 typecheck + test + build**,子包全覆盖;子包有独立 lockfile 的要单独 install。
 - **从 `assets/ci-routing/` 起步**:产品 job 由 PR 的改动路径决定是否运行,默认分支的 push 全部运行;分类与判定脚本不改代码,项目只写 `routing.json` 与它的用例。门禁 workflow 不写 workflow 级 `paths` 过滤。
+- **测试拖慢 CI 的,按 checks-gate.md 第 6 节判跑测试的 job 拆到几台机器上**:拆几台、怎样接线、怎样核对没有漏跑都在那一节。
 - **Node 版本不能照抄打包 workflow**:打包时产物跑的是运行时自带的 node,检查时测试跑在 runner 的 node 上,`node:sqlite` 这类版本敏感的内置模块由后者提供。
 - **门禁必须证明「能红」**:一道从未失败过的门禁与没有门禁在证据上等价。本地能完整跑通的门禁先本地变异(改—跑—直接捕获退出码—还原);只有依赖 CI 环境才能复现的才开一次性 PR,变异要打不同步骤并预写预期失败步骤,验完关闭删分支、绝不合并。
 - **GitHub 侧三项缺一不生效**:Enforcement 改 Active(默认 Disabled)、Target branches 非空、添加 `CI gate`(取 job 的 `name`,未设则取 job id)。别把 Cloudflare Pages / Vercel 这类部署检查设为必需——不触及该目录的 PR 会因它从不运行而永久卡住。

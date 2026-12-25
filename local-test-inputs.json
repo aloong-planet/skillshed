@@ -20,6 +20,10 @@
     "github-ops/check-action-pins.test.mjs",
     "github-ops/check-action-pins.mjs"
   ]],
+  ["node --test github-ops/divided-test-job.test.mjs", [
+    "github-ops/divided-test-job.test.mjs",
+    "github-ops/assets/divided-test-job.yml"
+  ]],
   ["node --test domain-modeling/project-documents.test.mjs", [
     "domain-modeling/project-documents.test.mjs",
     "domain-modeling/check-adr.mjs",
