@@ -7,6 +7,9 @@
 // evaluates them so, what it does with the rest of the template (divided-test-jobs::REQ-002/AC-03 and
 // divided-test-jobs::REQ-003/AC-01 to divided-test-jobs::REQ-003/AC-03), and what becomes of the steps and the scripts on
 // a Windows machine shows only in a workflow run on GitHub.
+// Gap: what divided-test-jobs::REQ-002/AC-01 says of tests that prepare others or clean up after them is Playwright's own
+// doing, which the stand-in does not have. In a project whose config has setup and teardown projects,
+// `playwright test --list --shard=<k>/<n>` shows it.
 // Gap: what the spec asks of the agent rather than of the template (divided-test-jobs::REQ-001,
 // divided-test-jobs::REQ-002/AC-04, divided-test-jobs::REQ-003/AC-01 and divided-test-jobs::REQ-003/AC-05) is carried
 // only by the instructions in checks-gate.md, which no test drives.
