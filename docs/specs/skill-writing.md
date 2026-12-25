@@ -25,4 +25,4 @@ Applies whenever a rule is about to be added to a skill, a file it refers to or 
 
 - skill-writing::REQ-002/AC-01: When a rule is added or changed, each other rule on the same matter is asked what goes wrong without it. One for which there is no answer is deleted. The self-check asks the same of every rule under review.
 - skill-writing::REQ-002/AC-02: A rule that the commit history, the working records or the conversation shows the user settled is not deleted under skill-writing::REQ-002/AC-01. It is listed for the user to decide.
-- skill-writing::REQ-002/AC-03: The delivery note, or the report to the user where there is none, gives the case for each rule added, the rules deleted, and the number of characters before and after.
+- skill-writing::REQ-002/AC-03: The delivery note, or the report to the user where there is none, gives the case for each rule added, or says that the user asked for it or chose it, the rules deleted, and the number of characters before and after.
