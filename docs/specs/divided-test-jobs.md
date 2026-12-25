@@ -8,7 +8,7 @@ Some tests have to run one at a time: several browsers or desktop apps open at o
 
 ## Solution
 
-The agent works out from a finished run how many machines to use, and divides the job by a template that hands each machine its share of the tests. To the rest of the CI the job stays what it was, and the pull request that divides it shows that every test still runs.
+The agent works out from a finished run how many machines to use, and divides the job by a template that hands each machine its share of the tests. To the rest of the CI the job stays what it was, and the pull request that divides it merges only once its own run has shown that every test still runs.
 
 ## Functional Requirements
 
@@ -26,16 +26,16 @@ Applies to the jobs that run tests in a project's checking workflow, once a new 
 
 ### divided-test-jobs::REQ-002 Every test still runs
 
-- divided-test-jobs::REQ-002/AC-01: However entries are added to the list of machines or taken from it, each test runs on one machine and on no other. Tests that prepare the others, such as a setup project of Playwright, run on every machine.
+- divided-test-jobs::REQ-002/AC-01: However entries are added to the list of machines or taken from it, each test runs on one machine and on no other. A test that prepares others or cleans up after them, such as one of a setup project of Playwright, runs on every machine that has any of those others in its share.
 - divided-test-jobs::REQ-002/AC-02: Where the matrix has a second key beside the machine, the job fails before it runs any test.
 - divided-test-jobs::REQ-002/AC-03: A machine that is run again without the others has the share it had.
-- divided-test-jobs::REQ-002/AC-04: A pull request that divides a job, or changes how a divided job's tests are handed out, adds and removes no test. Its description gives the number of tests the job ran before and the number each machine reports; these add up to it, with the tests that every machine runs counted once.
+- divided-test-jobs::REQ-002/AC-04: A pull request that divides a job, or changes how a divided job's tests are handed out, adds and removes no test. It merges only when the numbers of tests its machines report add up to the number of these tests on the default branch, a test that prepares others or cleans up after them counted once, and the user is told both numbers.
 
 ### divided-test-jobs::REQ-003 To the rest of the CI, a divided job is one job
 
 - divided-test-jobs::REQ-003/AC-01: The job's id, the changes that select it, the gate and the required check stay as they were. The gate fails when one of the machines fails.
 - divided-test-jobs::REQ-003/AC-02: When one machine fails, the others finish.
-- divided-test-jobs::REQ-003/AC-03: Each machine uploads its report under a name of its own.
+- divided-test-jobs::REQ-003/AC-03: Each machine uploads its report under a name that no other machine of the run uses, those of another divided job included.
 - divided-test-jobs::REQ-003/AC-04: The command that runs the tests stays the one the workflow had. Where no share is given, it runs every test.
 - divided-test-jobs::REQ-003/AC-05: Where a job also does work that its tests do not need, such as type-checking, the tests first get a job of their own, and that job is the one divided.
 
@@ -44,6 +44,7 @@ Applies to the jobs that run tests in a project's checking workflow, once a new 
 1. **A test fails, and only the machines that failed are run again.** The run passes only once that test has passed (divided-test-jobs::REQ-002/AC-03).
 2. **An entry is taken out of the middle of the list of machines, or added with any other number** (divided-test-jobs::REQ-002/AC-01).
 3. **The tests are to run in two environments, such as two operating systems or two versions of Node.** Each environment has a divided job of its own (divided-test-jobs::REQ-002/AC-02).
+4. **The job runs on Windows, or a developer runs its command there.** The project turns on pnpm's shell emulator, and divided-test-jobs::REQ-002/AC-01 and divided-test-jobs::REQ-003/AC-04 hold there too.
 
 ## Out of Scope
 
