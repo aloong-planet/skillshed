@@ -36,7 +36,7 @@ description: 按 spec、ticket 或用户提出的改动要求实施开发并交�
 
 ## 文档
 
-这次定下或改变的行为写进 spec，新的架构决策按 `/domain-modeling` 写成 ADR，新术语写进 `docs/CONTEXT.md`，你知道因此说错或缺了的句子一起改掉。改 spec 先读 `/to-spec` 的 `spec-writing.md`；只写用户看得到的行为，照原有的格式和编号写。
+这次定下或改变的行为写进 spec，新的架构决策写成 ADR，新术语写进 `docs/CONTEXT.md`，你知道因此说错或缺了的句子一起改掉。spec 只写用户看得到的行为，照原有的格式和编号写。
 
 改了用户看得到的行为的，审查的发现处理完，按 `/features-catalog`「文档一致性收口」派一次文档核对。
 
