@@ -20,11 +20,12 @@
 // `local-scope=<scope>` where it declares the command under that scope. Its own output is printed as it is,
 // followed by what it wrote into GITHUB_OUTPUT and the decision.
 //
-// Exit codes: 0 the command does not run: the routing declares it under a scope and writes `<scope>=false`.
-// 1 it runs: the scope is selected, or the routing declares no scope for the command. 2 no decision, so it runs: a
-// usage error, uncommitted changes, a fork point that is not a commit, a router that is not a tracked file, the
-// routing exiting with another code, killed or not finishing in time, or GITHUB_OUTPUT with a line of another form,
-// a key written twice, no line for any scope, or a declared scope with no line.
+// Exit codes: 0 the command does not run: the routing writes `<scope>=false` for the scope it declares it under, or the
+// pairs allow the skip described above. 1 it runs: the declared scope is selected, or the pairs do not allow the skip.
+// 2 no decision, and the section 「验证」 of SKILL.md says what follows: a command that is not declared, a usage error,
+// uncommitted changes, a fork point that is not a commit, a pair file or router that is not a tracked file, pairs of
+// another form, the routing exiting with another code, killed or not finishing in time, or GITHUB_OUTPUT with a line of
+// another form, a key written twice, no line for any scope, or a declared scope with no line.
 //
 // Tests: local-route.test.mjs next to this file for its rules, delivery-flow.test.mjs for its command line; each
 // header says how to run it.
@@ -83,9 +84,10 @@ export function readOutput(text) {
   return { scopes, declared }
 }
 
-/** The exit code for GITHUB_OUTPUT as readOutput reads it: 0 where it declares a scope it writes false for, else 1. */
+/** The exit code for GITHUB_OUTPUT as readOutput reads it: 2 where it declares no scope, 1 where that scope is true, else 0. */
 export function decision({ scopes, declared }) {
-  return declared === null || scopes.get(declared) ? 1 : 0
+  if (declared === null) return 2
+  return scopes.get(declared) ? 1 : 0
 }
 
 const MANIFEST = 'local-test-inputs.json'
@@ -150,7 +152,6 @@ function selectorPaths(root, entry, present, deleted) {
 
 export function localRunReason(declarations, changed, command, scriptPath, resolvedPaths = [], changedContainers = new Set()) {
   const inputs = declarations.get(command)
-  if (!inputs) return 'the command has no declaration'
   const skillDir = posix.dirname(scriptPath)
   const machinery = [MANIFEST, scriptPath, posix.join(skillDir, 'inert-path.mjs'), ...resolvedPaths]
   const owned = new Set([...declarations.values()].flat())
@@ -208,6 +209,10 @@ function main(argv) {
       if ([before, after].some(mode => mode === '120000' || mode === '160000')) containers.add(path)
     }
     const scriptPath = relative(root, realpathSync(fileURLToPath(import.meta.url))).split(sep).join('/')
+    if (!declarations.has(command)) {
+      console.log(`local-route: ${MANIFEST} does not declare ${JSON.stringify(command)}: no decision`)
+      return 2
+    }
     const reason = localRunReason(declarations, changed, command, scriptPath, selectorPaths(root, process.argv[1], present, deleted), containers)
     console.log(`local-route: ${MANIFEST}, ${JSON.stringify(command)}: ${reason ?? 'no input changed'}; ${reason === null ? 'it does not run' : 'it runs'}`)
     return reason === null ? 0 : 1
@@ -241,7 +246,7 @@ function main(argv) {
     const code = decision(written)
     const { declared } = written
     console.log(declared === null
-      ? `local-route: ${router} declares no scope for ${JSON.stringify(command)}: it runs`
+      ? `local-route: ${router} declares no scope for ${JSON.stringify(command)}: no decision`
       : `local-route: ${router} declares ${JSON.stringify(command)} under ${declared}, and ${declared}=${written.scopes.get(declared)}: ${code === 1 ? 'it runs' : 'it does not run'}`)
     return code
   } finally {
@@ -255,7 +260,7 @@ if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathS
   try {
     process.exitCode = main(process.argv.slice(2))
   } catch (e) {
-    console.error(`local-route: ${e instanceof Usage ? 'usage' : 'error'}: ${e.message}; no decision, so the command runs`)
+    console.error(`local-route: ${e instanceof Usage ? 'usage' : 'error'}: ${e.message}; no decision`)
     process.exitCode = 2
   }
 }

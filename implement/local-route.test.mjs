@@ -15,7 +15,7 @@ test('every consumer runs for a shared input and every command runs for unknown 
     [['one', 'shared'], 'b', true], [['shared'], 'a', true], [['shared'], 'c', false],
     [['README.MD', 'docs/specs/input.json', 'one'], 'b', false],
     [['README.MD', 'docs/specs/input.json', 'one'], 'a', true],
-    [['one', 'docs-old/new.js'], 'c', true], [['one'], 'A', true],
+    [['one', 'docs-old/new.js'], 'c', true],
     ...selectors.map(path => [[path], 'b', true]), [['implement/inert-path.mjs'], 'b', false]
   ]) {
     assert.equal(localRunReason(declarations, paths, command, 'tools/selector.mjs') !== null, runs, `${command}: ${paths}`)
@@ -94,10 +94,10 @@ test('the output is a line per scope and at most one declaration of a scope it h
   for (const [what, text, message] of cases) assert.throws(() => readOutput(text), message, what)
 })
 
-test('the command does not run only where the routing declares it under a scope it writes false for', () => {
+test('a declared command follows its scope, and one the routing does not declare gets no decision', () => {
   const cases = [
     // [the scopes written, the scope declared, the exit code]
-    [[['app', false]], null, 1],
+    [[['app', false]], null, 2],
     [[['app', true], ['site', false]], 'app', 1],
     [[['app', false], ['site', true]], 'app', 0]
   ]

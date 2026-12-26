@@ -6,14 +6,13 @@
 // The rules the script applies are tested in local-route.test.mjs.
 // Gap: a routing that does not finish in time is not driven, as the limit is the script's ROUTING_TIMEOUT_MS; a
 // routing killed by a signal, the other way it can end without an exit code, is.
-// Gap: what REQ-007 asks of the agent rather than of the script is carried only by the instructions in
-// implement/SKILL.md, the header of local-route.mjs and github-ops/checks-gate.md, which no test drives: that the decision is made
-// once before a delivery, one without a pull request included (AC-01, and the exception in REQ-001/AC-03), that a
-// routing of another form is wrapped (AC-02), that a fork point that cannot be found runs the command and that
-// nothing stops to ask (AC-04), what the delivery note gives (AC-05), that a later commit is decided again (AC-06),
-// and that a command is declared only after every file it reads is enumerated (AC-07). Testing them takes an agent
-// replaying a delivery. The same gap applies to CI precedence, input audits, and keeping checks and release
-// verification outside local selection (delivery-flow::REQ-007/AC-08 through delivery-flow::REQ-007/AC-10).
+// Gap: what is asked of the agent rather than of the script is carried only by the instructions in implement/SKILL.md,
+// the header of local-route.mjs and github-ops/checks-gate.md, which no test drives: when the decision is made
+// (delivery-flow::REQ-007/AC-01, delivery-flow::REQ-007/AC-06), the wrapping of a routing of another form
+// (delivery-flow::REQ-007/AC-02), the delivery note (delivery-flow::REQ-007/AC-05), the enumeration of the files a
+// declared command reads (delivery-flow::REQ-007/AC-07), CI precedence, input audits, and keeping checks and release
+// verification outside local selection (delivery-flow::REQ-007/AC-08 through delivery-flow::REQ-007/AC-10), and what
+// follows where there is no decision (delivery-flow::REQ-007/AC-11). Testing them takes an agent replaying a delivery.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -51,7 +50,7 @@ function route(r, args, { sub = '', vars = {}, script = SCRIPT } = {}) {
   return { code: out.status, out: out.stdout, err: out.stderr }
 }
 
-test('a delivery without CI runs the command whose input changed and skips the independent command', () => {
+test('a delivery without CI runs the command whose input changed, skips the independent one and leaves an undeclared one undecided', () => {
   const r = repo({
     'local-test-inputs.json': JSON.stringify([['node a', ['a']], ['node b', ['b']], ['node c', ['c']]]),
     a: 'first', b: 'second', c: 'third'
@@ -62,6 +61,10 @@ test('a delivery without CI runs the command whose input changed and skips the i
     const out = route(r, ['--local-inputs', '--base', r.base, '--command', command])
     assert.equal(out.code, code, out.out + out.err)
   }
+  // A declaration names a command exactly
+  const undeclared = route(r, ['--local-inputs', '--base', r.base, '--command', 'node A'])
+  assert.equal(undeclared.code, 2, undeclared.out + undeclared.err)
+  assert.match(undeclared.out, /does not declare "node A": no decision/)
 })
 
 test('a deletion and both names of a move reach the commands that own them', () => {
@@ -136,7 +139,7 @@ test('directories reached through a directory link or a submodule invalidate the
   })
 })
 
-test('a dirty submodule keeps the command even when the project hides its changes', async t => {
+test('a dirty submodule gives no decision even when the project hides its changes', async t => {
   const r = repo({ 'local-test-inputs.json': JSON.stringify([['child test', ['child']]]) })
   const child = addSubmodule(r.dir, 'child', { input: 'original' })
   const leaf = addSubmodule(child, 'leaf', { input: 'original' })
@@ -257,7 +260,7 @@ const ROUTING = {
   local: { 'pnpm smoke': 'app' }
 }
 
-test('a command runs unless the routing declares it under a scope the change does not select', () => {
+test('a command runs where the change selects the scope it is declared under, and an undeclared one gets no decision', () => {
   const r = repo({
     '.github/ci/ci-scope.mjs': readFileSync(ASSET, 'utf8'),
     '.github/ci/routing.json': JSON.stringify(ROUTING),
@@ -271,7 +274,7 @@ test('a command runs unless the routing declares it under a scope the change doe
     // [the commit delivered, the command, the exit code, what the output says of the declaration]
     [site, 'pnpm smoke', 0, 'app=false'],
     [app, 'pnpm smoke', 1, 'app=true'],
-    [site, 'pnpm e2e', 1, 'declares no scope']
+    [site, 'pnpm e2e', 2, 'declares no scope']
   ]
   for (const [head, command, code, says] of cases) {
     r.g('checkout', '-q', '--detach', head)
@@ -298,7 +301,7 @@ const probe = (output, end = 'process.exitCode = 0') => [
 ].join('\n')
 const PROBE = '.github/ci/probe.mjs'
 const probeArgs = (r) => ['--base', r.base, '--router', PROBE, '--command', 'pnpm smoke']
-// A routing that answers "does not run": in the cases that fail, only the failure can make the command run
+// A routing that answers "does not run": in the cases that fail, only the failure can keep that answer from the caller
 const NOT_RUN = 'app=false\nlocal-scope=app\n'
 
 test('the routing is the one at the commit delivered, not the one at the fork point', () => {
@@ -324,7 +327,7 @@ test('the routing runs from the repository root with the interface of a pull req
   assert.deepEqual(seen.github, ['GITHUB_EVENT_NAME', 'GITHUB_EVENT_PATH', 'GITHUB_OUTPUT'])
 })
 
-test('uncommitted changes, bad arguments and a fork point that is not a commit run the command without running the routing', () => {
+test('uncommitted changes, bad arguments and a fork point that is not a commit give no decision and do not run the routing', () => {
   const r = repo({ [PROBE]: probe(NOT_RUN), 'src/a.ts': 'export const a = 1\n' })
   const tree = r.g('rev-parse', 'HEAD^{tree}')
   const cases = [
@@ -339,14 +342,14 @@ test('uncommitted changes, bad arguments and a fork point that is not a commit r
     const log = logPath()
     const out = route(r, args, { vars: { PROBE_LOG: log } })
     assert.equal(out.code, 2, `${what}: ${out.out}${out.err}`)
-    assert.match(out.err, /no decision, so the command runs/, what)
+    assert.match(out.err, /; no decision$/m, what)
     assert.throws(() => readFileSync(log), { code: 'ENOENT' }, `${what}: the routing ran`)
     r.g('checkout', '-q', '--', '.')
     r.g('clean', '-qfd')
   }
 })
 
-test('a routing that fails or writes a line of another form, and a router that is not a tracked file, run the command', () => {
+test('a routing that fails or writes a line of another form, and a router that is not a tracked file, give no decision', () => {
   const r = repo({ [PROBE]: probe(NOT_RUN) })
   const cases = [
     ['exits 3 after writing its answer', probe(NOT_RUN, 'process.exitCode = 3')],
@@ -357,11 +360,11 @@ test('a routing that fails or writes a line of another form, and a router that i
     commit(r, { [PROBE]: source })
     const out = route(r, probeArgs(r))
     assert.equal(out.code, 2, `${what}: ${out.out}${out.err}`)
-    assert.match(out.err, /no decision, so the command runs/, what)
+    assert.match(out.err, /; no decision$/m, what)
   }
   for (const [what, router] of [['missing', '.github/ci/none.mjs'], ['outside the repository', ASSET]]) {
     const out = route(r, ['--base', r.base, '--router', router, '--command', 'pnpm smoke'])
     assert.equal(out.code, 2, `a router ${what}: ${out.out}${out.err}`)
-    assert.match(out.err, /no decision, so the command runs/, what)
+    assert.match(out.err, /; no decision$/m, what)
   }
 })
