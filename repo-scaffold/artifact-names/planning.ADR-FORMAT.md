@@ -1,4 +1,4 @@
-# `domain-modeling/ADR-FORMAT.md` 定义的固定名称
+# `planning/ADR-FORMAT.md` 定义的固定名称
 
 书写规则见 [产物固定名称](../artifact-names.md)「固定名称」节。
 

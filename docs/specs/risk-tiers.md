@@ -1,6 +1,6 @@
 # Small, ordinary and costly changes
 
-> Related: [delivery-flow](delivery-flow.md) · [post-implementation-check](post-implementation-check.md) · [project-documents](project-documents.md) · [closeout-path](closeout-path.md) · [feature-decisions](feature-decisions.md) · `/implement` ([SKILL.md](../../implement/SKILL.md)) · `/to-spec` ([SKILL.md](../../to-spec/SKILL.md)) · `/to-tickets` ([SKILL.md](../../to-tickets/SKILL.md), [ticket-templates.md](../../to-tickets/ticket-templates.md)) · `/feature-decisions` ([SKILL.md](../../feature-decisions/SKILL.md)) · `/github-ops` ([SKILL.md](../../github-ops/SKILL.md)) · `/repo-scaffold` ([capabilities-registry.md](../../repo-scaffold/capabilities-registry.md))
+> Related: [delivery-flow](delivery-flow.md) · [post-implementation-check](post-implementation-check.md) · [project-documents](project-documents.md) · [closeout-path](closeout-path.md) · [feature-decisions](feature-decisions.md) · `/implement` ([SKILL.md](../../implement/SKILL.md)) · `/planning` ([SKILL.md](../../planning/SKILL.md), [tickets.md](../../planning/tickets.md)) · `/feature-decisions` ([SKILL.md](../../feature-decisions/SKILL.md)) · `/github-ops` ([SKILL.md](../../github-ops/SKILL.md)) · `/repo-scaffold` ([capabilities-registry.md](../../repo-scaffold/capabilities-registry.md))
 
 ## Problem Statement
 
@@ -31,7 +31,7 @@ Applies to every change an agent makes for the user, a change made during a clos
 ### risk-tiers::REQ-003 Alignment is decided apart from the cost
 
 - risk-tiers::REQ-003/AC-01: Whether anything is aligned with the user before a change is made depends on whether there is a requirement to settle or a trade-off for the user to choose. It does not depend on what a mistake would cost.
-- risk-tiers::REQ-003/AC-02: Requirements aligned with the user are written up through `/to-spec`, and what a change decides without such requirements reaches the documents as [delivery-flow::REQ-002/AC-01](delivery-flow.md) says. What a small change decides, aligned with the user or not, reaches them as risk-tiers::REQ-004/AC-04 says instead.
+- risk-tiers::REQ-003/AC-02: Requirements aligned with the user are written up through `/planning`, and what a change decides without such requirements reaches the documents as [delivery-flow::REQ-002/AC-01](delivery-flow.md) says. What a small change decides, aligned with the user or not, reaches them as risk-tiers::REQ-004/AC-04 says instead.
 - risk-tiers::REQ-003/AC-03: When a requirement to settle or a trade-off for the user turns up while a change is being made, the agent asks before it goes on with what depends on the answer. A finding of the review that needs the user's decision is handled as [post-implementation-check::REQ-008/AC-02](post-implementation-check.md) says instead.
 - risk-tiers::REQ-003/AC-04: Whether a change is cut into tickets depends on whether its work spans more than one session, not on what a mistake would cost.
 - risk-tiers::REQ-003/AC-05: A choice that `/feature-decisions` has settled is not put to the user again. The change follows [feature-decisions::REQ-001/AC-03](feature-decisions.md).
@@ -66,7 +66,7 @@ Applies to every change an agent makes for the user, a change made during a clos
 
 ## Implementation Decisions
 
-- The question of cost is asked at the head of `/implement`, and `/to-tickets` has the agent that cuts tickets apply it from there. What a small change is and how it is made stand in the owner's global instructions, outside this repository.
+- The question of cost is asked at the head of `/implement`, and `/planning` has the agent that cuts tickets apply it from there. What a small change is and how it is made stand in the owner's global instructions, outside this repository.
 - One capability ID in the registry of `/repo-scaffold` carries the merge of risk-tiers::REQ-006. Its section holds only `enabled`. The conditions of the merge and what the user is asked stand beside its definition.
 - `/github-ops`'s rule that a merge needs the user's explicit authorization has the one exception of risk-tiers::REQ-006. The delivery sub-agent never merges.
 - A declaration of the user's that is to outlast a conversation is written where the agent's instructions are: a project's `AGENTS.md` for that project, the owner's global instructions for every project.

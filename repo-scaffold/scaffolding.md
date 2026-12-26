@@ -11,7 +11,7 @@
 - `git remote -v` —— 是不是 GitHub 仓库、哪一个
 - 仓库根的 `CLAUDE.md` 与 `AGENTS.md` —— 哪个存在、哪个已有 `## Agent skills` 段、两个文件里各有几处导入行与旧式路径引用(两者的界定见 C 节)
 - 仓库根的 `capabilities.toml` 是否存在
-- `docs/CONTEXT.md` 与 `docs/CONTEXT-MAP.md`,以及仓库根是否还留着旧位置的 `CONTEXT.md`、`CONTEXT-MAP.md`(旧位置的处理见 `/domain-modeling` 的 `CONTEXT-FORMAT.md`)
+- `docs/CONTEXT.md` 与 `docs/CONTEXT-MAP.md`,以及仓库根是否还留着旧位置的 `CONTEXT.md`、`CONTEXT-MAP.md`(旧位置的处理见 `/planning` 的 [CONTEXT-FORMAT.md](../planning/CONTEXT-FORMAT.md))
 - `docs/` 下已有哪些目录(`adr` `specs` `prototypes` `postmortems` `ops` `.workings`)
 - 仓库 `.gitignore` 是否忽略 `docs/.workings/`,以及 `git ls-files docs/.workings` 有没有输出(已提交的施工记录)
 - `docs/agents/` —— 本 skill 上次的产出是否已存在
@@ -24,7 +24,7 @@
 
 **A 节 —— Issue tracker.**
 
-> 这套 skills 里 `to-tickets` 与 `to-spec` 要往 tracker 发票、从 tracker 取票,必须知道该调 `gh issue create` 还是写文件。
+> 这套 skills 要往 tracker 发票、从 tracker 取票,必须知道该调 `gh issue create` 还是写文件。
 
 `git remote` 指向 GitHub 就推荐 GitHub。否则提供:
 
@@ -36,7 +36,7 @@
 
 **B 节 —— 文档布局.** 默认**单上下文**:一份 `docs/CONTEXT.md`,`docs/adr/` 放决策。这适合绝大多数仓库,**直接写,不必问**。
 
-仅当探查发现 monorepo 迹象(`pnpm-workspace.yaml`、`package.json` 的 `workspaces`、`packages/*` 各自带 `src/`)时,才提供**多上下文**选项。多上下文的格式与推断规则由 `/domain-modeling` 定义,见其 `CONTEXT-FORMAT.md`——**本 skill 不重复定义,只记录选了哪种**。
+仅当探查发现 monorepo 迹象(`pnpm-workspace.yaml`、`package.json` 的 `workspaces`、`packages/*` 各自带 `src/`)时,才提供**多上下文**选项。多上下文的格式与推断规则见 `/planning` 的 [CONTEXT-FORMAT.md](../planning/CONTEXT-FORMAT.md)——**本 skill 不重复定义,只记录选了哪种**。
 
 施工记录不进仓库:`.gitignore` 没有忽略 `docs/.workings/` 的,补一行 `docs/.workings/`;该目录下已有跟踪文件的,用 `git rm -r --cached docs/.workings` 移出索引,文件留在原处。两项都列进草稿,经用户确认后执行。移出索引若在分支上提交、经合并进入默认分支,主检出拉取这次合并时会把这些文件从磁盘上删除——拉取后必须在主检出的仓库根运行 `git archive <拉取前的提交> docs/.workings | tar -x` 把它们还原,还原出的文件处于被忽略状态,不会重新进入索引。
 
@@ -135,7 +135,7 @@ Windows 上不得用 symlink 代替导入——创建 symlink 需要管理员权
 
 **除 D 节经用户确认的 lint 接线与 B 节经用户确认的 `.gitignore` 补行外,只写上面那几个文件,不得预先创建 `docs/specs/`、`docs/prototypes/` 等空目录。** 各目录由拥有它的 skill 在首次真正产出时创建——空目录进不了 git,而提前铺出来会让人以为里面本该有东西。
 
-同理:探查发现 `CONTEXT.md`、`docs/adr/` 不存在时**静默继续**,不得提示缺失、不得建议提前创建。它们由 `/domain-modeling` 在术语或决策真正敲定时懒创建。
+同理:探查发现 `CONTEXT.md`、`docs/adr/` 不存在时**静默继续**,不得提示缺失、不得建议提前创建。它们在术语或决策真正敲定时才创建。
 
 ## 6. 收尾
 

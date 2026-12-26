@@ -1,6 +1,6 @@
 # Settled choices for feature logic
 
-> Related: [risk-tiers](risk-tiers.md) · `/feature-decisions` ([SKILL.md](../../feature-decisions/SKILL.md)) · `/implement` ([SKILL.md](../../implement/SKILL.md)) · `/grill-with-docs` ([SKILL.md](../../grill-with-docs/SKILL.md))
+> Related: [risk-tiers](risk-tiers.md) · `/feature-decisions` ([SKILL.md](../../feature-decisions/SKILL.md)) · `/implement` ([SKILL.md](../../implement/SKILL.md)) · `/planning` ([SKILL.md](../../planning/SKILL.md))
 
 ## Problem Statement
 
@@ -15,7 +15,7 @@ The choices the user has settled stand in one skill. An agent reads them before 
 ### feature-decisions::REQ-001 When the choices are read, and what goes before them
 
 - feature-decisions::REQ-001/AC-01: Where a change touches logic of a kind that feature-decisions::REQ-002 to feature-decisions::REQ-006 settle, `/implement` loads `/feature-decisions` before that logic is written.
-- feature-decisions::REQ-001/AC-02: For a plan that concerns code, `/grill-with-docs` loads it before it puts the first decision to the user.
+- feature-decisions::REQ-001/AC-02: For a plan that concerns code, `/planning` loads it before it puts the first decision to the user.
 - feature-decisions::REQ-001/AC-03: Logic that a settled choice applies to follows that choice, and the agent does not ask the user about it again. Where the user gives another instruction this time, the logic follows that instruction; otherwise, where the project's spec, an ADR, the ticket or `AGENTS.md` states another choice for the same decision, it follows that one. In either case the proposal or the delivery note says where it differs.
 
 ### feature-decisions::REQ-002 Who makes a judgement

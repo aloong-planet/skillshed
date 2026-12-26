@@ -25,11 +25,10 @@ const CJK_G = /[㐀-鿿豈-﫿]/g
 
 // Where templates live. `fence`: fenced blocks with these info strings; `tag`: <tag>…</tag> blocks.
 const TEMPLATES = [
-  { file: 'to-spec/spec-writing.md', kind: 'fence', langs: ['md'] },
-  { file: 'to-tickets/feature-checklist.md', kind: 'tag', tags: ['checklist-template'] },
-  { file: 'to-tickets/ticket-templates.md', kind: 'tag', tags: ['local-ticket-template', 'closeout-ticket-template', 'issue-template'] },
-  { file: 'domain-modeling/ADR-FORMAT.md', kind: 'fence', langs: ['md'] },
-  { file: 'domain-modeling/CONTEXT-FORMAT.md', kind: 'fence', langs: ['md'] },
+  { file: 'planning/spec-writing.md', kind: 'fence', langs: ['md'] },
+  { file: 'planning/tickets.md', kind: 'tag', tags: ['ticket-template'] },
+  { file: 'planning/ADR-FORMAT.md', kind: 'fence', langs: ['md'] },
+  { file: 'planning/CONTEXT-FORMAT.md', kind: 'fence', langs: ['md'] },
   { file: 'repo-scaffold/scaffolding.md', kind: 'fence', langs: ['markdown'] }
 ]
 // Copied into projects whole: every file under ASSET_DIRS, and every file under ASSET_SKILL_DIRS but its
@@ -58,7 +57,7 @@ function parseTable(text) {
   }
   return rows
 }
-/** `to-spec.md` → `to-spec/SKILL.md`; `to-tickets.feature-checklist.md` → `to-tickets/feature-checklist.md` */
+/** `planning.md` → `planning/SKILL.md`; `planning.spec-writing.md` → `planning/spec-writing.md` */
 function definingFileOf(table) {
   const stem = table.replace(/\.md$/, ''), dot = stem.indexOf('.')
   return dot < 0 ? `${stem}/SKILL.md` : `${stem.slice(0, dot)}/${stem.slice(dot + 1)}.md`
