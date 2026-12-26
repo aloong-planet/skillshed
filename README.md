@@ -44,7 +44,7 @@ The collection connects discovery, design, delivery, and maintenance:
 4. **Implement and review.** Use `implement` to turn the requirement into a deliverable change: what the tests must cover, what runs locally and what is left to CI, and, where a mistake in the change would be costly, the independent review. `review-code` defines what that reviewer checks in the code and in its tests.
 5. **Check the documents, then deliver.** The agent that made a change corrects the specifications, decisions, terminology, and other documents it made untrue. Where a mistake in the change would be costly and the change alters what users see, a sub-agent then checks those documents against the implementation and against each other, as `features-catalog` describes. The evidence the delivery note still lacks, such as screenshots and command output, is gathered next, by a sub-agent when that takes three or more commands, files, interface operations and screenshots. The delivery itself goes to another sub-agent and keeps one record, its delivery note, which becomes the pull request's description.
 
-The individual skills define the detailed gates and exceptions. For example, `implement` first asks whether a mistake in the change would be costly, such as lost data or a wrong number nobody notices: a costly change needs a test, or a stated gap, for every such failure, and an independent review. Any other change is tested to its acceptance criteria and read by the agent that made it. The workflow does not require every task to become a new specification or ticket.
+The individual skills define the detailed gates and exceptions. A small change, such as one component's look or one message, is made directly, without `implement`. For every other change, `implement` first asks whether a mistake in it would be costly, such as lost data or a wrong number nobody notices. A costly change needs a test, or a stated gap, for every such failure, and an independent review. An ordinary one is tested to its acceptance criteria and read by the agent that made it. The workflow does not require every task to become a new specification or ticket.
 
 ## Supporting skills
 
@@ -53,7 +53,7 @@ The individual skills define the detailed gates and exceptions. For example, `im
 | [repo-scaffold](repo-scaffold/SKILL.md) | Establish the project conventions and capability declarations used by the workflow. |
 | [domain-modeling](domain-modeling/SKILL.md) | Clarify terminology, maintain the domain glossary, and record architectural decisions. |
 | [review-code](review-code/SKILL.md) | Review a commit range and its tests for real bugs, unguarded acceptance criteria, and tests that cannot fail. |
-| [features-catalog](features-catalog/SKILL.md) | Check project documents against the implementation and each other at the end of a change. |
+| [features-catalog](features-catalog/SKILL.md) | Check project documents against the implementation and each other after a costly change, at the closeout of a feature cut into tickets, or on request. |
 | [github-ops](github-ops/SKILL.md) | Define conventions for branches, commits, pull requests, CI, and releases, and carry out a delegated delivery. |
 | [research](research/SKILL.md) | Investigate a question against primary sources and record the findings with their citations. |
 | [feature-decisions](feature-decisions/SKILL.md) | Hold the choices the owner has settled for recurring decisions in feature logic, with their conditions and exceptions. |

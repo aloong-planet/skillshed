@@ -16,7 +16,7 @@ The agent runs locally what the change affects and leaves the rest to the pull r
 
 Applies to the runs that verify a change made through `/implement`.
 
-- delivery-flow::REQ-001/AC-01: Before the delivery, the type check, the lint and the tests the change affects pass locally.
+- delivery-flow::REQ-001/AC-01: Before the delivery, the type check, the lint and the tests the change affects pass locally. Where the project's capability declaration gives the commands of the lint or of the end-to-end suite, those are the commands that run.
 - delivery-flow::REQ-001/AC-03: The whole test suite, the end-to-end tests and the smoke tests are left to the pull request's CI. For a test command that no CI run of the delivery carries, delivery-flow::REQ-007 decides.
 - delivery-flow::REQ-001/AC-09: Where a CI run on the pull request's head fails, the failure is fixed and the change is handed over for delivery again.
 
@@ -24,13 +24,13 @@ Applies to the runs that verify a change made through `/implement`.
 
 - delivery-flow::REQ-002/AC-01: Before the delivery the main agent writes down what the change decided or altered: behaviour in the spec, an architectural decision in an ADR, a new term in the glossary. It corrects each statement it knows the change made untrue, and adds each it knows to be missing.
 - delivery-flow::REQ-002/AC-02: Where [project-documents::REQ-005](project-documents.md) has the document check handed over, that happens once the findings of the review are dealt with.
-- delivery-flow::REQ-002/AC-03: The delivery goes to a sub-agent that loads `/github-ops` itself. It is given the path of the checkout, the branch, the commit, the title of the pull request, the address of the pull request the branch already has, whether to wait for the CI and the arguments of that wait, and the path of the delivery note. It pushes the branch, opens the pull request with the delivery note as its description or updates the one the branch already has, waits for the CI, and hands back the pull request's address, the commit at its head and the conclusion of each CI run, with the failing output of a run that did not succeed. It changes no file and makes no commit.
+- delivery-flow::REQ-002/AC-03: The delivery of a change made through `/implement` goes to a sub-agent that loads `/github-ops` itself. It is given the path of the checkout, the branch, the commit, the title of the pull request, the address of the pull request the branch already has, whether to wait for the CI and the arguments of that wait, and the path of the delivery note. It pushes the branch, opens the pull request with the delivery note as its description or updates the one the branch already has, waits for the CI, and hands back the pull request's address, the commit at its head and the conclusion of each CI run, with the failing output of a run that did not succeed. It changes no file and makes no commit.
 - delivery-flow::REQ-002/AC-04: Where the tool lets the delivery sub-agent's model be chosen, it is the smallest tier of the latest generation, named the way [project-documents::REQ-005/AC-02](project-documents.md) names a tier.
 - delivery-flow::REQ-002/AC-05: The delivery is complete only when the head and the CI conclusions handed back are those of the commit that was handed over and every run succeeded.
-- delivery-flow::REQ-002/AC-06: The merge waits for the user's approval, except where [risk-tiers::REQ-006](risk-tiers.md) has the agent merge. No record, ticket or comment is written after it.
+- delivery-flow::REQ-002/AC-06: The merge waits for the user's approval, except where [risk-tiers::REQ-006](risk-tiers.md) has the agent merge.
 - delivery-flow::REQ-002/AC-08: The delivery sub-agent of delivery-flow::REQ-002/AC-03 runs each command that takes the repository or the branch from the current directory inside the checkout it was handed, entering it in the same call as the command.
 - delivery-flow::REQ-002/AC-09: Beside what delivery-flow::REQ-002/AC-03 lists, the delivery handback carries the first line of the output of the wait for the CI. The main agent takes the CI conclusions as those of the commit it handed over only where that line passes [ci-watch::REQ-001/AC-02](ci-watch.md) for that commit.
-- delivery-flow::REQ-002/AC-10: A pull request whose delivery note holds something left for the user to decide is not merged, with the user's approval or under [risk-tiers::REQ-006](risk-tiers.md), until the user has decided it.
+- delivery-flow::REQ-002/AC-10: A pull request whose delivery note leaves something about the change itself for the user to decide is not merged, with the user's approval or under [risk-tiers::REQ-006](risk-tiers.md), until the user has decided it.
 - delivery-flow::REQ-002/AC-11: A change made after the delivery is complete is a new delivery.
 
 ### delivery-flow::REQ-003 What is written down
@@ -72,7 +72,7 @@ Applies to a full test command that no CI run of the delivery carries. With CI p
 - delivery-flow::REQ-007/AC-08: A repository can declare local test inputs in a regular tracked file `local-test-inputs.json` at its root. Its JSON value is an array of pairs `[command, inputs]`: a distinct, exact test command string and a nonempty array of distinct literal, repository-relative file paths. To query the declaration, pass `--local-inputs --base <fork point> --command <full test command>` to the selector. The selector uses the command only as a lookup key. The query works before the command's runtime dependencies are installed. The declaration affects neither CI jobs, repository checks nor release verification.
 - delivery-flow::REQ-007/AC-09: Compare the fork point to the delivery commit, counting deletions and both names of moves. Subject to delivery-flow::REQ-007/AC-10, run each declared command with a changed input and skip the other declared commands. An input can belong to several commands. A command may be declared only when evidence covers the repository inputs that can affect it, including imports, files copied or read, dependency configuration and subprocess inputs. For a command that consumes tracked path names, the audit distinguishes changes to names from changes to file contents.
 - delivery-flow::REQ-007/AC-10: An unowned changed path keeps all declared commands unless the path is `docs`, is under the root `docs/` directory, or has the extension `.md` (case-insensitive). These paths remain inert in a change that also modifies executable files. A change to the declaration or its selection machinery keeps all declared commands. An undeclared command, an absent or invalid declaration, a dirty checkout and an unavailable comparison give no decision. No fallback to a less conservative selector is made.
-- delivery-flow::REQ-007/AC-11: Where there is no decision, or the project has neither a routing nor a declaration, the command runs once before the delivery of a costly change ([risk-tiers::REQ-001/AC-03](risk-tiers.md)) and does not run for another.
+- delivery-flow::REQ-007/AC-11: Where the reason for no decision lies in the call or the checkout, such as a mistyped argument or uncommitted changes, the agent removes it and asks again. Where there is still no decision, or the project has neither a routing nor a declaration, the command runs once before the delivery of a costly change ([risk-tiers::REQ-001/AC-03](risk-tiers.md)) and does not run for another.
 
 ## Constraints
 
@@ -94,7 +94,7 @@ Applies to: the clauses on sub-agents and their models. They name what is handed
 
 - A script in `/implement`'s directory makes the decision of delivery-flow::REQ-007: exit 0 where the command does not run, 1 where it runs, 2 where there is no decision. In the github-ops routing asset, the declaration is the optional `local` key of `routing.json`, an object from a command to a scope name; a command is declared only where it equals a key.
 - The delivery sub-agent waits for the CI itself, with the script `/github-ops` already has for that.
-- The owner's global instructions outline the flow and list the working records. That file is outside this repository, and its outline and list follow this spec.
+- The owner's global instructions outline the flow, list the working records and ask for the line that has a pull request close its ticket (delivery-flow::REQ-005/AC-03). That file is outside this repository, and what it says of these follows this spec.
 
 ## Out of Scope
 

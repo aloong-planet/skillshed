@@ -16,14 +16,14 @@ A change in which a mistake would be costly is read by one reviewer that did not
 
 - post-implementation-check::REQ-004/AC-01: A costly change ([risk-tiers::REQ-001/AC-03](risk-tiers.md)) is committed and then read by one reviewer that does not inherit the conversation and works by `/review-code`.
 - post-implementation-check::REQ-004/AC-02: Where a fix made after that review changes product code, a reviewer reads the fixes once more, and only once. The main agent verifies its later fixes itself.
-- post-implementation-check::REQ-004/AC-05: Any other change gets no reviewer. The agent that made it reads the diff.
+- post-implementation-check::REQ-004/AC-05: `/implement` sends no other change to a reviewer. The agent that made it reads the diff.
 
 ### post-implementation-check::REQ-005 What the reviewer checks
 
 - post-implementation-check::REQ-005/AC-01: The code: what the change takes for granted, whether it fails when it runs, its security, and whether it breaks what worked before, in this order. Where an earlier answer is overturned, the later ones are looked at again.
 - post-implementation-check::REQ-005/AC-02: The tests: for each new one, which change to the code would turn it red, a test for which there is none being a finding; and each test that the change deleted or weakened. Beyond what post-implementation-check::REQ-005/AC-03 and post-implementation-check::REQ-005/AC-05 call for, the reviewer asks for no test of another branch, another combination of values or an unlikely boundary.
-- post-implementation-check::REQ-005/AC-03: Each acceptance criterion: where it is implemented and which test guards it. A criterion that is not implemented, implemented in part or guarded by nothing is a finding, and so is behaviour the change alters that no criterion asks for.
-- post-implementation-check::REQ-005/AC-05: For a costly change, the ways it could lose data, give a wrong figure or open a hole, listed by the reviewer itself. One with neither a test nor a stated gap is a finding.
+- post-implementation-check::REQ-005/AC-03: Each acceptance criterion: where it is implemented and what guards it, be it a test, a gate or the evidence its ticket names. A criterion that is not implemented or is implemented in part is a finding, one with neither a guard nor a stated gap is a finding, and so is behaviour the change alters that no criterion asks for.
+- post-implementation-check::REQ-005/AC-05: For a costly change, the ways it could do the damage that [risk-tiers::REQ-001/AC-03](risk-tiers.md) names, listed by the reviewer itself. One with neither a test nor a stated gap is a finding.
 
 ### post-implementation-check::REQ-006 The reviewer changes nothing
 

@@ -17,7 +17,7 @@ What a change goes through is set by what a mistake in it would cost. A small ch
 Applies to every change an agent makes for the user, a change made during a closeout included.
 
 - risk-tiers::REQ-001/AC-01: A change is small, ordinary or costly by what a mistake in it would cost. The number of lines it changes does not decide it, and neither does how the change arrived: from a request, a ticket or a spec, with or without requirements aligned beforehand.
-- risk-tiers::REQ-001/AC-02: A change is small where a mistake in it would be seen at a glance and reverting the change would undo it: one component of an interface, the way one thing is displayed, one notice.
+- risk-tiers::REQ-001/AC-02: A change is small where a mistake in it would be seen at a glance and reverting the change would undo it: a change to one component the interface already has, to the way one thing is displayed, to one message or to a sentence of a document.
 - risk-tiers::REQ-001/AC-03: A change is costly where a mistake in it could lose or damage the user's data, give a wrong figure that nobody would notice, or open a security hole. The agent can name the data, the figure or what would be let through; where it cannot, the change is not costly. Where only a part of a change is costly, what is asked of a costly change is asked of that part.
 - risk-tiers::REQ-001/AC-04: Every other change is ordinary.
 
@@ -31,7 +31,7 @@ Applies to every change an agent makes for the user, a change made during a clos
 ### risk-tiers::REQ-003 Alignment is decided apart from the cost
 
 - risk-tiers::REQ-003/AC-01: Whether anything is aligned with the user before a change is made depends on whether there is a requirement to settle or a trade-off for the user to choose. It does not depend on what a mistake would cost.
-- risk-tiers::REQ-003/AC-02: Requirements aligned with the user are written up through `/to-spec`. What a change decides without such requirements reaches the documents as [delivery-flow::REQ-002/AC-01](delivery-flow.md) says or, for a small change, as risk-tiers::REQ-004/AC-04 says.
+- risk-tiers::REQ-003/AC-02: Requirements aligned with the user are written up through `/to-spec`, and what a change decides without such requirements reaches the documents as [delivery-flow::REQ-002/AC-01](delivery-flow.md) says. What a small change decides, aligned with the user or not, reaches them as risk-tiers::REQ-004/AC-04 says instead.
 - risk-tiers::REQ-003/AC-03: When a requirement to settle or a trade-off for the user turns up while a change is being made, the agent asks before it goes on with what depends on the answer. A finding of the review that needs the user's decision is handled as [post-implementation-check::REQ-008/AC-02](post-implementation-check.md) says instead.
 - risk-tiers::REQ-003/AC-04: Whether a change is cut into tickets depends on whether its work spans more than one session, not on what a mistake would cost.
 - risk-tiers::REQ-003/AC-05: A choice that `/feature-decisions` has settled is not put to the user again. The change follows [feature-decisions::REQ-001/AC-03](feature-decisions.md).
@@ -40,8 +40,8 @@ Applies to every change an agent makes for the user, a change made during a clos
 
 - risk-tiers::REQ-004/AC-02: A small change that alters only looks or wording gets no test. One that alters logic gets one.
 - risk-tiers::REQ-004/AC-03: The agent that made the change looks at the result and at the diff before it delivers. Nobody else reviews it.
-- risk-tiers::REQ-004/AC-04: In the documents, only the statements the change made untrue are corrected.
-- risk-tiers::REQ-004/AC-05: The tests that concern the change pass before the delivery, which is made through a pull request.
+- risk-tiers::REQ-004/AC-04: In the documents, only two things are done: the statements the change made untrue are corrected, and where the feature has a spec that lacks what the change decided, the sentence is added to it.
+- risk-tiers::REQ-004/AC-05: The type check, the lint and the tests that concern the change pass before the delivery, which is made through a pull request.
 - risk-tiers::REQ-004/AC-06: A small change does not go through `/implement`.
 
 ### risk-tiers::REQ-005 What a costly change gets on top
@@ -52,7 +52,7 @@ Applies to every change an agent makes for the user, a change made during a clos
 ### risk-tiers::REQ-006 Merging without approval
 
 - risk-tiers::REQ-006/AC-01: A delivered pull request is merged without waiting for its owner, whatever it changes and whatever a mistake in it would cost, unless the project declares the capability off in its capability declaration. A project that does not declare the capability has it on, except a project whose declaration still names the capability it replaced and not this one: for that project the capability is unconfirmed, the user is asked once, and the answer is written into the declaration in place of the old name.
-- risk-tiers::REQ-006/AC-02: The agent merges a pull request without asking when all of these hold: the project has the capability on; the pull request's head is the commit that was handed over for delivery; every CI run on that head succeeded, or, in a repository with no CI that pull requests trigger, every check that was to run locally for this delivery passed; nothing is left for the user to decide, and the pull request has no conflict; the user has not asked to see this change before it merges; and the pull request rewrites no existing ADR.
+- risk-tiers::REQ-006/AC-02: The agent merges a pull request without asking when all of these hold: the project has the capability on; the pull request's head is the commit that was handed over for delivery; every CI run on that head succeeded, or, in a repository with no CI that pull requests trigger, every check that was to run locally for this delivery passed; nothing about the change itself is left for the user to decide, a problem found elsewhere and reported not counting; the pull request has no conflict; the user has not asked to see this change before it merges; and the pull request rewrites no existing ADR.
 - risk-tiers::REQ-006/AC-03: Where any of them does not hold or has not been verified, the merge waits for the user's approval.
 - risk-tiers::REQ-006/AC-04: After such a merge the agent tells the user that the pull request was merged without approval.
 - risk-tiers::REQ-006/AC-05: The merge is made the way an approved merge is made.

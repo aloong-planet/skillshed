@@ -18,14 +18,19 @@
 // whose pull_request names the fork point as base.sha and HEAD as head.sha, GITHUB_OUTPUT an empty file, and no
 // other GITHUB_ variable. It writes `<scope>=true` or `<scope>=false` for each scope into GITHUB_OUTPUT, and
 // `local-scope=<scope>` where it declares the command under that scope. Its own output is printed as it is,
-// followed by what it wrote into GITHUB_OUTPUT and the decision.
+// followed by what it wrote into GITHUB_OUTPUT and the decision. A routing that is not a Node script, or has another
+// interface, is wrapped by the project in a Node script that the workflow's `changes` job runs.
+//
+// The decision holds for the commit it was asked on: ask again on another one. It is for full test commands only. Other
+// repository checks and release verification run by rules of their own.
 //
 // Exit codes: 0 the command does not run: the routing writes `<scope>=false` for the scope it declares it under, or the
 // pairs allow the skip described above. 1 it runs: the declared scope is selected, or the pairs do not allow the skip.
-// 2 no decision, and the section 「验证」 of SKILL.md says what follows: a command that is not declared, a usage error,
-// uncommitted changes, a fork point that is not a commit, a pair file or router that is not a tracked file, pairs of
-// another form, the routing exiting with another code, killed or not finishing in time, or GITHUB_OUTPUT with a line of
-// another form, a key written twice, no line for any scope, or a declared scope with no line.
+// 2 no decision: a command that is not declared, a usage error, uncommitted changes, a fork point that is not a commit,
+// a pair file or router that is not a tracked file, pairs of another form, the routing exiting with another code, killed
+// or not finishing in time, or GITHUB_OUTPUT with a line of another form, a key written twice, no line for any scope, or
+// a declared scope with no line. Remove a cause that lies in the call or the checkout, such as a mistyped argument or
+// uncommitted changes, and ask again. Section 「验证」 of SKILL.md says what follows where there is still no decision.
 //
 // Tests: local-route.test.mjs next to this file for its rules, delivery-flow.test.mjs for its command line; each
 // header says how to run it.

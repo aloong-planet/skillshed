@@ -12,7 +12,7 @@
 | `docs/adr/` | 为什么这么定、否决了什么 | `/domain-modeling` |
 | `docs/specs/<slug>.md` | 这个功能当前版本的行为、定下的边界、哪些明确不做 | `/to-spec` |
 | `docs/prototypes/` | 界面与状态模型的设计参考 | `/prototype` |
-| `docs/postmortems/` | 某次事故的因果链 | 各项目自定 |
+| `docs/postmortems/` | 某次事故的因果链 | `/implement` |
 | `docs/ops/` | 本项目的运维手册(签名、发布等的实际取值) | 各项目自定 |
 
 **过程类**——回答「当时是怎么干的」:
