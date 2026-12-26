@@ -11,7 +11,7 @@ description: 把一个仓库配置成这套 skills 能在其上运作的样子�
 
 - **Issue tracker** —— 票存在哪、怎么读写。`to-tickets` 与 `to-spec` 读它。
 - **文档布局** —— 哪个目录放什么、哪些是结论、哪些只是过程记录。几乎所有 skill 都读它。
-- **项目能力声明** —— 仓库根的 `capabilities.toml`。允许出现的 ID 及其形态、字段与默认值以及读写规则,都由本 skill 的 [capabilities-registry.md](./capabilities-registry.md) 定义。
+- **项目能力声明** —— 仓库根的 `capabilities.toml`。允许出现哪些 ID,各自的形态、字段与默认值,以及怎么读写,都由本 skill 的 [capabilities-registry.md](./capabilities-registry.md) 定义。
 - **Lint** —— 为仓库接入 linter,并在 `capabilities.toml` 里声明。
 
 **只为查阅而载入时不得铺设**:用户没有要求为本仓库铺设或重铺这套约定、而是其他 skill 或全局指令要查能力登记表([capabilities-registry.md](./capabilities-registry.md))或产物固定名称([artifact-names.md](./artifact-names.md) 与 [artifact-names/](./artifact-names/) 下各表)时,只读所需的引用文档,不得读取 [scaffolding.md](scaffolding.md),也不得执行其中的铺设。
