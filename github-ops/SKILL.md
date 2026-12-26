@@ -76,7 +76,7 @@ git log --oneline origin/main..HEAD   # 本分支相对 main 到底带了哪些 
 - 授权只认用户当轮的明确表态;此前某一轮说过"合了吧"不覆盖这一轮的新 PR。
 - 未获授权时不得执行合并动作,也不得为"顺便"而合并任何其它已开 PR。
 - 获授权后:默认 squash 合并保持默认分支线性;合并方式有特殊需要用户会说明。
-- **唯一的例外**是能力 `auto-merge` 所定的合并,其含义、全部条件与各条件的判定方法见 `/repo-scaffold` 的 [capabilities-registry.md](../repo-scaffold/capabilities-registry.md) 所指之处。全部条件对这一个 PR 都核实成立时,合并不需要用户授权:不问用户,按上一条的合并方式合并。有一项条件不成立或没有核实的,仍按本节等授权。
+- **唯一的例外**是能力 `auto-merge` 所定的合并,全部条件见 `/repo-scaffold` 的 [capabilities-registry.md](../repo-scaffold/capabilities-registry.md)「自动合并的条件」节。全部条件对这一个 PR 都核实成立时,合并不需要用户授权:不问用户,按上一条的合并方式合并。有一项条件不成立或没有核实的,仍按本节等授权。
 - **改了 spec 的 PR,合并前先跑 check-spec**:PR 改动了 `docs/specs/` 下的文件的,不论按授权还是按上一条的例外合并,合并之前都必须先拉取远端,在 `HEAD` 是 PR 头的 commit 的检出里,于仓库根运行 `/to-spec` 目录里的 [check-spec.mjs](../to-spec/check-spec.mjs) `--base <分叉点>`(分叉点取 `git merge-base HEAD origin/<默认分支>` 的输出),并逐行判它列出的待判行是否属 [spec-writing.md](../to-spec/spec-writing.md)「不得写,以及不得留下的内容」节所列的内容。按它的结果依次处置:
   - 退出码为 1 的:报出的违规全是 spec 超出上限(输出里写 `over the cap` 的那几条)、且 PR 描述为其中每一份 spec 写明了用户明确同意它超限的原话的,不因这些违规停下,照常执行本条其余各项;其余的不得合并,必须把它报出的违规报告用户。
   - 退出码为 2 的,不得当作通过,必须排除它报出的原因后重跑,排除不了的报告用户。
@@ -110,7 +110,7 @@ git log --oneline origin/main..HEAD   # 本分支相对 main 到底带了哪些 
 
 ## 6. 面向 GitHub 的文字用仓库工作语言
 
-**commit message、PR 标题与正文、issue 及其评论,凡在 `working-language` 管辖范围内的,一律用该语言书写**——值与管辖范围以 `capabilities.toml` 及 `/repo-scaffold` 的能力登记表为准,读写规则见全局指令的「项目能力声明」节,本节不复述。该项未确认时按全局指令停下问用户,不得自行选语言。引用的标识符、命令、文件路径与报错原文按原样保留,不翻译。
+**commit message、PR 标题与正文、issue 及其评论,凡在 `working-language` 管辖范围内的,一律用该语言书写**——值与管辖范围以 `capabilities.toml` 及 `/repo-scaffold` 的能力登记表为准。没有写这一项的,停下问用户,不得自行选语言。引用的标识符、命令、文件路径与报错原文按原样保留,不翻译。
 
 判据:每份将要提交或发到平台的文字,发出前都能说出「已核对,语言与 `working-language` 一致」。
 

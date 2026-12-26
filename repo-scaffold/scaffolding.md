@@ -38,9 +38,9 @@
 
 仅当探查发现 monorepo 迹象(`pnpm-workspace.yaml`、`package.json` 的 `workspaces`、`packages/*` 各自带 `src/`)时,才提供**多上下文**选项。多上下文的格式与推断规则由 `/domain-modeling` 定义,见其 `CONTEXT-FORMAT.md`——**本 skill 不重复定义,只记录选了哪种**。
 
-施工记录不进仓库(全局指令「施工记录存储」节):`.gitignore` 没有忽略 `docs/.workings/` 的,补一行 `docs/.workings/`;该目录下已有跟踪文件的,用 `git rm -r --cached docs/.workings` 移出索引,文件留在原处。两项都列进草稿,经用户确认后执行。移出索引若在分支上提交、经合并进入默认分支,主检出拉取这次合并时会把这些文件从磁盘上删除——拉取后必须在主检出的仓库根运行 `git archive <拉取前的提交> docs/.workings | tar -x` 把它们还原,还原出的文件处于被忽略状态,不会重新进入索引。
+施工记录不进仓库:`.gitignore` 没有忽略 `docs/.workings/` 的,补一行 `docs/.workings/`;该目录下已有跟踪文件的,用 `git rm -r --cached docs/.workings` 移出索引,文件留在原处。两项都列进草稿,经用户确认后执行。移出索引若在分支上提交、经合并进入默认分支,主检出拉取这次合并时会把这些文件从磁盘上删除——拉取后必须在主检出的仓库根运行 `git archive <拉取前的提交> docs/.workings | tar -x` 把它们还原,还原出的文件处于被忽略状态,不会重新进入索引。
 
-**C 节 —— 项目能力声明.** 按登记表逐个 ID 处理,`lint` 除外(它由 D 节决定)。**先定 `client-framework`,其余 ID 按登记表的「前提」列只处理适用的**:前提不成立的 ID 不问、不写。**每个适用的 ID 都必须写进 `capabilities.toml`**——文件里缺失的适用 ID 是未确认(全局指令「项目能力声明」节;登记表写明缺失时按默认值处理的除外):
+**C 节 —— 项目能力声明.** 按登记表逐个 ID 处理,`lint` 除外(它由 D 节决定)。**先定 `client-framework`,其余 ID 按登记表的「前提」列只处理适用的**:前提不成立的 ID 不问、不写。**每个适用的 ID 都必须写进 `capabilities.toml`**——文件里缺失的适用 ID 是未确认(登记表「读写」节;登记表写明缺失时按默认值处理的除外):
 
 - **`capabilities.toml` 不存在** → 新建:先问 `client-framework`;再在草稿里给其余适用的 ID 先填上默认值,按下面的问法逐项问。
 - **已存在** → 不重写已有的项;先核对 `client-framework`,再逐个核对其余**全部**适用的 ID,缺哪项就在草稿里补哪项,按下面的问法问。已有项的形态、字段或取值类型与登记表不符的,以及写了前提不成立的 ID 的,各作为一条发现列进草稿。
@@ -53,7 +53,7 @@
 - **`client-framework`**:分两步问——先问是不是客户端应用,是的话再问用哪个框架;推荐答案所需的依赖与目录取第 1 节的探查结果。
 - **段**:问是否启用;**不得凭目录或文件推断哪些能力已启用**——接线未完成的仓库,现象与声明给出相反答案。用户答启用的,按登记表填 `source`、`enforced-by` 以及该 ID 的专属字段与子表。
 
-必须使仓库根 `AGENTS.md` 恰有一行全局指令「项目能力声明」节所定的 `capabilities.toml` 导入(下称导入行);告诉读者能力声明在 `capabilities.toml`、却不是导入行的文字(如一句「项目事实见仓库根的 `capabilities.toml`」,或写在代码块里、加了反引号的 `@capabilities.toml`)称旧式路径引用;只是提到 `capabilities.toml` 的其他项目约束(如改它之前先问谁)不是旧式路径引用。按写入之后的 `AGENTS.md`——用户同意第 4 节的迁移的,包括从 `CLAUDE.md` 迁来的内容——处置,三种情形互斥:
+必须使仓库根 `AGENTS.md` 恰有一行登记表「读写」节所定的 `capabilities.toml` 导入(下称导入行);告诉读者能力声明在 `capabilities.toml`、却不是导入行的文字(如一句「项目事实见仓库根的 `capabilities.toml`」,或写在代码块里、加了反引号的 `@capabilities.toml`)称旧式路径引用;只是提到 `capabilities.toml` 的其他项目约束(如改它之前先问谁)不是旧式路径引用。按写入之后的 `AGENTS.md`——用户同意第 4 节的迁移的,包括从 `CLAUDE.md` 迁来的内容——处置,三种情形互斥:
 
 - **已有导入行** → 保留一行,删去其余导入行与全部旧式路径引用。
 - **没有导入行、有旧式路径引用** → 在第一处旧式路径引用的位置写导入行(该处在代码块里的,写在该代码块之后),删去全部旧式路径引用。
@@ -103,7 +103,7 @@ Windows 上不得用 symlink 代替导入——创建 symlink 需要管理员权
 - **`CLAUDE.md` 不存在,或只是一行导入** → 块写进 `AGENTS.md`(不存在就建)。Claude Code 在用而垫片缺失时,补上那行导入。
 - **`CLAUDE.md` 含实质内容**(不止一行导入;**无论 `AGENTS.md` 是否存在**)→ **先问用户:是否把内容迁往 `AGENTS.md`、`CLAUDE.md` 改为一行导入?** 推荐迁移——单一来源,其余 agent 也读得到;两个文件各有内容时漂移已经发生,这一问正是收敛的机会。同意 → 迁移后块写进 `AGENTS.md`;拒绝 → 块写进 `CLAUDE.md`,`AGENTS.md` 除 C 节的导入行处置与上述长期要求外保持原样(存在不动;不存在时只为这两样新建;既有 `## Agent skills` 段的就地更新除外,见下)。迁移是内容搬家,**必须逐字搬运,不得顺手改写**;唯一的例外是其中的导入行与旧式路径引用,迁入后按 C 节处置。
 
-**`capabilities.toml` 的导入行不随 `## Agent skills` 段写进 `CLAUDE.md`**,只按 C 节写在 `AGENTS.md`——全局指令「项目能力声明」节规定由项目根 `AGENTS.md` 导入,没载入任何 skill 的 agent 也能从 `AGENTS.md` 读到声明。
+**`capabilities.toml` 的导入行不随 `## Agent skills` 段写进 `CLAUDE.md`**,只按 C 节写在 `AGENTS.md`——登记表「读写」节规定由项目根 `AGENTS.md` 导入,没载入任何 skill 的 agent 也能从 `AGENTS.md` 读到声明。
 
 **不得让两个文件各存一份相同内容。** 单一来源加导入;两份并存必然漂移,而没有任何检查会发现。
 
@@ -139,6 +139,6 @@ Windows 上不得用 symlink 代替导入——创建 symlink 需要管理员权
 
 ## 6. 收尾
 
-告诉用户配置已写好、哪些 skill 会读它,以及 `docs/agents/*.md` 与 `capabilities.toml` 可以直接手改——只有换 tracker 或要重铺时才需要重跑本 skill;`capabilities.toml` 的更新时机按全局指令的「项目能力声明」节,不经本 skill。
+告诉用户配置已写好、哪些 skill 会读它,以及 `docs/agents/*.md` 与 `capabilities.toml` 可以直接手改——只有换 tracker 或要重铺时才需要重跑本 skill;`capabilities.toml` 的更新时机按登记表「读写」节,不经本 skill。
 
 `client-framework` 为 `"electron"` 时,告诉用户 Electron 项目的一次性基础设施由 `/electron-scaffold` 铺;为 `"tauri"` 时,告诉用户 Tauri 还没有对应的 scaffold skill;为 `"native"` 时,告诉用户原生客户端还没有对应的 scaffold skill。

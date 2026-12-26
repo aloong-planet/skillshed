@@ -1,6 +1,15 @@
 # 项目能力登记表
 
-`capabilities.toml` 里允许出现的全部 ID,以及每个 ID 的形态、字段、取值类型、默认值与含义。本文是 ID 定义的唯一正本;读写规则以全局指令的「项目能力声明」节为准,此处不复述,缺失时按默认值处理的 ID 见「默认值与推荐答案」节。
+`capabilities.toml` 里允许出现的全部 ID,以及每个 ID 的形态、字段、取值类型、默认值与含义。本文是 ID 定义与读写规则的唯一正本,缺失时按默认值处理的 ID 见「默认值与推荐答案」节。
+
+## 读写
+
+- **放在哪**:声明只写在仓库根的 `capabilities.toml`,由 `/repo-scaffold` 建立,某项能力接线完成的那次改动里更新。仓库根的 `AGENTS.md` 用独占一行的 `@capabilities.toml` 导入它,写在代码块外,不加反引号。配置文件、门禁脚本、字典目录、ADR 里已有的内容不抄进来,只写指向。
+- **入表判据**:有 skill 的条文按它决定做什么的项目事实才入表;只影响本项目自己写法的不入表。
+- **怎么读**:用 TOML 解析器读当前检出的那一份,同一检出里没变就不重读;解析不了的报告错误,不得沿用旧值。不得按目录或文件在不在推断一项能力启没启用:接线没做完时,看到的现象会和声明相反。
+- **每个适用的 ID 都要写**。适用而缺失的(`auto-merge` 按「默认值与推荐答案」节),或值的形态、取值不符的,即未确认:停下问用户并给出推荐答案,不得当成未启用。文件不存在的,另建议跑 `/repo-scaffold`。
+- **不适用与未启用**:前提不成立的 ID 不写;读到不适用或 `enabled = false` 的,在产出里写明是哪一种、跳过了什么,不得默默略过。
+- **登记表之外的 ID 或字段、前提不成立却写了的 ID**,各作为一条发现报告。
 
 ## 两种形态
 
@@ -42,7 +51,7 @@ enforced-by = ["pnpm lint"]
 - `client-framework`:按仓库的依赖与目录给。依赖里有 `electron` → `"electron"`;依赖里有 `@tauri-apps/*` 或仓库根有 `src-tauri/` → `"tauri"`;都没有、但仓库有产出原生客户端的工程(如 `*.xcodeproj`、`*.xcworkspace`,或 `Package.swift` 加 app 的 `Info.plist`)→ `"native"`;以上都没有 → 默认值 `"none"`;出现两种及以上迹象时不给推荐,列出各方的证据请用户定。
 - 其余 ID:默认值。
 
-推荐答案只用于提问,未经用户确认不得写入,也不得据此替用户判断能力是否启用。文件里缺失的 ID 如何处理,`auto-merge` 按上文,其余以全局指令的「项目能力声明」节为准。
+推荐答案只用于提问,未经用户确认不得写入,也不得据此替用户判断能力是否启用。文件里缺失的 ID 如何处理,`auto-merge` 按上文,其余按「读写」节。
 
 ## ID 一览
 
@@ -54,18 +63,28 @@ enforced-by = ["pnpm lint"]
 | `enumeration-wording-gate` | 段 | 有门禁检查文案不把可枚举维度的成员当全集列出;覆盖哪些维度以门禁脚本里的规则为准,`source` 指门禁脚本 | 无 | `enabled = false` |
 | `lint` | 段 | 有 linter 且已接入验证网关;`source` 指 linter 配置文件 | 无 | `enabled = false` |
 | `e2e-suite` | 段 | 有端到端测试且已接入验证网关;`source` 指端到端测试的配置文件 | 无 | `enabled = false` |
-| `mutation-testing` | 段 | 对测试做变异检验;条文与适用范围见 review-tests 的 [mutation-testing.md](../review-tests/mutation-testing.md)。`source` 指记录项目采用这一做法的文档(如 ADR);这一做法靠人守,`enforced-by` 写 `[]` | 无 | `enabled = false` |
-| `auto-merge` | 段 | 交付的 PR,在其检查通过等条件成立时不等用户批准即合并,改动可执行内容的与各风险档位的都在内;条件与做法见 implement 的 [delivery-and-feedback.md](../implement/delivery-and-feedback.md)「合并」节「自动合并」一条。只写 `enabled` 一个字段,不写 `source` 与 `enforced-by` | 无 | `enabled = true` |
+| `mutation-testing` | 段 | 对测试做变异检验;条文与适用范围见 review-code 的 [mutation-testing.md](../review-code/mutation-testing.md)。`source` 指记录项目采用这一做法的文档(如 ADR);这一做法靠人守,`enforced-by` 写 `[]` | 无 | `enabled = false` |
+| `auto-merge` | 段 | 交付的 PR,在其检查通过等条件成立时不等用户批准即合并,改代码的与改错代价高的都在内;条件见「自动合并的条件」节。只写 `enabled` 一个字段,不写 `source` 与 `enforced-by` | 无 | `enabled = true` |
 | `theming` | 段 | 界面颜色由主题变量驱动,且至少有一个主题维度(明暗、多套配色、对比度等);有哪些维度以主题样式文件为准,`source` 指主题样式文件 | 无 | `enabled = false` |
 | `macos-distribution` | 段 | 项目对外分发 macOS 安装包;怎么打包按下文的实现指南分派,`source` 指项目的签名与公证运维手册,`enforced-by` 填发布门禁命令。专属子表见下 | `client-framework` 为 `"electron"`、`"tauri"` 或 `"native"` | `enabled = false` |
 
 ### 前提
 
-「前提」列写了条件的 ID,只在条件成立时适用,条件不成立时不适用;「前提」为「无」的 ID 总是适用。适用与不适用的 ID 各自怎样写、怎样读,以全局指令的「项目能力声明」节为准。
+「前提」列写了条件的 ID,只在条件成立时适用,条件不成立时不适用;「前提」为「无」的 ID 总是适用。适用与不适用的 ID 各自怎样写、怎样读,见「读写」节。
+
+### 自动合并的条件
+
+下列各项都核实成立,才可以不等用户批准就合并;有一项不成立或没有核实的,等用户批准:
+
+- 先拉取远端,`origin/<默认分支>` 上那一版 `capabilities.toml` 里 `auto-merge` 为启用;不得看这个 PR 改过的那一版。
+- PR 的头就是交出的那个 commit,它的 CI 运行全部成功。仓库没有由 PR 触发的 CI 的,指这次该在本地跑的检查都通过,不要求把没有受影响的整套测试跑一遍。
+- 没有等用户决定的事,没有合并冲突。
+- 用户没有要求合并前先看:对话里说过的,用户全局指令与 `origin/<默认分支>` 上项目 `AGENTS.md` 里点名了被改文件的,都算。
+- 没有改写已有的 ADR。
 
 ### 问 `auto-merge` 取什么值时
 
-向用户问 `auto-merge` 取什么值时,提问里必须写明启用后哪些改动不等用户批准即合并:交付的全部 PR,改代码的与核心档的在内,只要 implement 的 [delivery-and-feedback.md](../implement/delivery-and-feedback.md)「合并」节「自动合并」一条的条件成立;仓库没有由 PR 触发的 CI 的,检查指本地的完整运行。
+向用户问 `auto-merge` 取什么值时,提问里必须写明启用后哪些改动不等用户批准即合并:交付的全部 PR,改代码的与改错代价高的在内,只要「自动合并的条件」节的条件成立。
 
 用户答启用的,必须接着问有没有要在合并之前先看的文件或目录。有的,必须在项目的 `AGENTS.md` 里写一条长期要求:改动这些文件的 PR 在合并之前先给用户看,文件或目录逐一点名。
 

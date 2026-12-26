@@ -1,8 +1,12 @@
 #!/usr/bin/env node
-// Decide whether a full local test command runs for a clean delivery commit (implement/full-verification-gate.md).
+// Decide whether a full local test command runs for a clean delivery commit.
 // Without CI path routing, use tracked command/input pairs from the repository root:
 //   node local-route.mjs --local-inputs --base <fork point> --command <command>
 // Skip a declared command only when its inputs and the selection machinery are unchanged and all unowned changes are inert.
+// The pairs are local-test-inputs.json, a tracked file at the repository root: [[command, [input path, ...]], ...], each
+// path a literal repository file. List every file the command and its child processes import, read or copy, and list a
+// shared file under every command that uses it. Do not declare a command whose inputs cannot be listed that way, or one
+// that reads docs/ or .md files: those count as inert.
 //
 // With CI routing, run from anywhere inside the clean checkout:
 //   node local-route.mjs --base <fork point> --router <path> --command <command>
@@ -106,20 +110,13 @@ export function readInputs(text, pathSyntax = nativePath) {
 function selectorPaths(root, entry, present, deleted) {
   const paths = new Set()
   const componentsOnDisk = new Set()
-  const missing = new Set()
-  const folded = path => path.normalize('NFD').toUpperCase()
   function trace(absolute) {
     let current = nativePath.parse(absolute).root
     const parts = absolute.slice(current.length).split(sep)
     let links = 0
     while (parts.length) {
       current = join(current, parts.shift())
-      const stat = lstatSync(current, { throwIfNoEntry: false, bigint: true })
-      if (!stat) {
-        const name = relative(root, current).split(sep).join('/')
-        missing.add(folded(name))
-        continue
-      }
+      const stat = lstatSync(current, { bigint: true })
       componentsOnDisk.add(`${stat.dev}:${stat.ino}`)
       if (!stat.isSymbolicLink()) {
         current = realpathSync.native(current)
@@ -137,8 +134,6 @@ function selectorPaths(root, entry, present, deleted) {
   }
   const dir = nativePath.dirname(trace(entry))
   trace(join(dir, 'inert-path.mjs'))
-  const gateDir = nativePath.dirname(trace(join(dir, 'change-scope.mjs')))
-  for (const file of ['inert-path.mjs', 'vendor/typescript/typescript.cjs']) trace(join(gateDir, file))
   for (const path of present) {
     const stat = lstatSync(join(root, path), { throwIfNoEntry: false, bigint: true })
     if (stat && componentsOnDisk.has(`${stat.dev}:${stat.ino}`)) paths.add(path)
@@ -149,18 +144,15 @@ function selectorPaths(root, entry, present, deleted) {
     const canonical = join(realpathSync.native(parent), relative(parent, join(root, path)))
     const name = relative(root, canonical).split(sep).join('/')
     if ([...paths].some(file => file === name || file.startsWith(`${name}/`))) paths.add(path)
-    else if (missing.has(folded(name))) throw new Error(`cannot rule out a deleted selection file at ${JSON.stringify(path)}`)
   }
   return paths
 }
-
-const selectorDependencies = ['change-scope.mjs', 'inert-path.mjs', 'vendor/typescript/typescript.cjs']
 
 export function localRunReason(declarations, changed, command, scriptPath, resolvedPaths = [], changedContainers = new Set()) {
   const inputs = declarations.get(command)
   if (!inputs) return 'the command has no declaration'
   const skillDir = posix.dirname(scriptPath)
-  const machinery = [MANIFEST, scriptPath, ...selectorDependencies.map(file => posix.join(skillDir, file)), ...resolvedPaths]
+  const machinery = [MANIFEST, scriptPath, posix.join(skillDir, 'inert-path.mjs'), ...resolvedPaths]
   const owned = new Set([...declarations.values()].flat())
   for (const path of changed) {
     if (machinery.some(file => file === path || file.startsWith(`${path}/`))) return `selection changed at ${JSON.stringify(path)}`

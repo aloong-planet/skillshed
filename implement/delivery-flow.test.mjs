@@ -7,7 +7,7 @@
 // Gap: a routing that does not finish in time is not driven, as the limit is the script's ROUTING_TIMEOUT_MS; a
 // routing killed by a signal, the other way it can end without an exit code, is.
 // Gap: what REQ-007 asks of the agent rather than of the script is carried only by the instructions in
-// implement/full-verification-gate.md and github-ops/checks-gate.md, which no test drives: that the decision is made
+// implement/SKILL.md, the header of local-route.mjs and github-ops/checks-gate.md, which no test drives: that the decision is made
 // once before a delivery, one without a pull request included (AC-01, and the exception in REQ-001/AC-03), that a
 // routing of another form is wrapped (AC-02), that a fork point that cannot be found runs the command and that
 // nothing stops to ask (AC-04), what the delivery note gives (AC-05), that a later commit is decided again (AC-06),
@@ -189,8 +189,8 @@ test('upgrading a selector installed as a submodule keeps independent commands',
     'inert-path.mjs': readFileSync(join(HERE, 'inert-path.mjs'), 'utf8')
   })
   const base = r.g('rev-parse', 'HEAD')
-  write(tools, { 'change-scope.mjs': 'export const version = 2' })
-  git(tools, 'add', 'change-scope.mjs')
+  write(tools, { 'version.mjs': 'export const version = 2' })
+  git(tools, 'add', 'version.mjs')
   git(tools, 'commit', '-qm', 'update selection tool')
   r.g('add', 'tools')
   r.g('commit', '-qm', 'upgrade tools')
@@ -221,61 +221,28 @@ test('retargeting a link in the selector entry path keeps independent commands',
   assert.match(out.out, /selection changed at "active"/)
 })
 
-test('a case alias in the selector directory preserves gate ownership', t => {
-  const other = 'tools/vendor/typescript/typescrıpt.cjs'
+test('a case alias in the selector directory preserves selector ownership', t => {
   const r = repo({
-    'local-test-inputs.json': JSON.stringify([['gate', ['tools/CHANGE-SCOPE.MJS', other, 'tools/other.mjs']], ['app', ['app.js']]]),
+    'local-test-inputs.json': JSON.stringify([['selector', ['tools/INERT-PATH.MJS', 'tools/other.mjs']], ['app', ['app.js']]]),
     'tools/local-route.mjs': readFileSync(SCRIPT, 'utf8'),
-    'tools/inert-path.mjs': readFileSync(join(HERE, 'inert-path.mjs'), 'utf8'),
-    'tools/CHANGE-SCOPE.MJS': 'export default 1', [other]: 'export default 0', 'tools/other.mjs': 'export default 0'
+    'tools/INERT-PATH.MJS': readFileSync(join(HERE, 'inert-path.mjs'), 'utf8'), 'tools/other.mjs': 'export default 0'
   })
   const script = join(r.dir, 'TOOLS/local-route.mjs')
   if (!existsSync(script)) return t.skip('requires a case-insensitive directory')
   const query = from => route(r, ['--local-inputs', '--base', from, '--command', 'app'], { script })
-  const ordinary = commit(r, { 'tools/other.mjs': null })
+  const base = commit(r, { 'tools/other.mjs': null })
   const skipped = query(r.base)
   assert.equal(skipped.code, 0, skipped.out + skipped.err)
-  const base = commit(r, { [other]: null })
-  function assertUndecided(from, path) {
-    const out = query(from)
-    assert.equal(out.code, 2, out.out + out.err)
-    assert.ok(out.err.includes(`cannot rule out a deleted selection file at ${JSON.stringify(path)}`), out.err)
-  }
-  assertUndecided(ordinary, other)
-  commit(r, { 'tools/CHANGE-SCOPE.MJS': 'export default 2' })
+  commit(r, { 'tools/INERT-PATH.MJS': readFileSync(join(HERE, 'inert-path.mjs'), 'utf8') + '\nvoid 0\n' })
   function assertSelected() {
     const out = query(base)
     assert.equal(out.code, 1, out.out + out.err)
-    assert.match(out.out, /selection changed at "tools\/CHANGE-SCOPE.MJS"/)
+    assert.match(out.out, /selection changed at "tools\/INERT-PATH.MJS"/)
   }
   assertSelected()
   renameSync(join(r.dir, 'tools'), join(r.dir, 'TOOLS'))
   assert.equal(r.g('status', '--porcelain'), '')
   assertSelected()
-  r.g('rm', 'tools/CHANGE-SCOPE.MJS')
-  r.g('commit', '-qm', 'remove gate')
-  assertUndecided(base, 'tools/CHANGE-SCOPE.MJS')
-})
-
-test('the dependencies of a linked executable-content gate keep independent commands', () => {
-  const dependencies = ['inert-path.mjs', 'vendor/typescript/typescript.cjs']
-  const r = repo({
-    'local-test-inputs.json': JSON.stringify([['gate', dependencies.map(file => `gate/${file}`)], ['app', ['app.js']]]),
-    'tools/local-route.mjs': readFileSync(SCRIPT, 'utf8'), 'tools/inert-path.mjs': readFileSync(join(HERE, 'inert-path.mjs'), 'utf8'),
-    'gate/change-scope.mjs': readFileSync(join(HERE, 'change-scope.mjs'), 'utf8'),
-    'gate/inert-path.mjs': readFileSync(join(HERE, 'inert-path.mjs'), 'utf8'),
-    'gate/vendor/typescript/typescript.cjs': readFileSync(join(HERE, 'vendor/typescript/typescript.cjs'), 'utf8')
-  })
-  symlinkSync('../gate/change-scope.mjs', join(r.dir, 'tools/change-scope.mjs'))
-  r.g('add', 'tools/change-scope.mjs')
-  r.g('commit', '-qm', 'link gate')
-  for (const file of dependencies) {
-    const base = r.g('rev-parse', 'HEAD')
-    commit(r, { [`gate/${file}`]: readFileSync(join(r.dir, 'gate', file), 'utf8') + '\nvoid 0\n' })
-    const out = route(r, ['--local-inputs', '--base', base, '--command', 'app'], { script: join(r.dir, 'tools/local-route.mjs') })
-    assert.equal(out.code, 1, out.out + out.err)
-    assert.ok(out.out.includes(`selection changed at "gate/${file}"`), out.out)
-  }
 })
 
 /** A fresh file path for PROBE_LOG, outside every repository */
