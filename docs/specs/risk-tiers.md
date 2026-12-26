@@ -1,95 +1,77 @@
-# Risk tiers
+# Small, ordinary and costly changes
 
-> Related: [delivery-flow](delivery-flow.md) · [post-implementation-check](post-implementation-check.md) · [project-documents](project-documents.md) · [closeout-path](closeout-path.md) · [feature-decisions](feature-decisions.md) · `/implement` ([SKILL.md](../../implement/SKILL.md), [risk-tiers.md](../../implement/risk-tiers.md), [post-implementation-check.md](../../implement/post-implementation-check.md), [delivery-and-feedback.md](../../implement/delivery-and-feedback.md)) · `/to-spec` ([SKILL.md](../../to-spec/SKILL.md), [requirement-identifiers.md](../../to-spec/requirement-identifiers.md)) · `/feature-decisions` ([SKILL.md](../../feature-decisions/SKILL.md)) · `/to-tickets` ([SKILL.md](../../to-tickets/SKILL.md), [ticket-templates.md](../../to-tickets/ticket-templates.md)) · `/review-code` ([independent-review.md](../../review-code/independent-review.md)) · `/tdd` ([SKILL.md](../../tdd/SKILL.md)) · `/github-ops` ([SKILL.md](../../github-ops/SKILL.md)) · `/repo-scaffold` ([capabilities-registry.md](../../repo-scaffold/capabilities-registry.md))
+> Related: [delivery-flow](delivery-flow.md) · [post-implementation-check](post-implementation-check.md) · [project-documents](project-documents.md) · [closeout-path](closeout-path.md) · [feature-decisions](feature-decisions.md) · `/implement` ([SKILL.md](../../implement/SKILL.md)) · `/to-spec` ([SKILL.md](../../to-spec/SKILL.md)) · `/to-tickets` ([SKILL.md](../../to-tickets/SKILL.md), [ticket-templates.md](../../to-tickets/ticket-templates.md)) · `/feature-decisions` ([SKILL.md](../../feature-decisions/SKILL.md)) · `/github-ops` ([SKILL.md](../../github-ops/SKILL.md)) · `/repo-scaffold` ([capabilities-registry.md](../../repo-scaffold/capabilities-registry.md))
 
 ## Problem Statement
 
-Every change that was not judged small took the same path: one independent review, a document check by a sub-agent, and a stop for the owner's approval before the merge. A change could be judged small only when nothing had to be aligned with the owner and it did not come from a ticket. So a ticket that changed a few lines of presentation was reviewed like a change to how data is written to disk, and a change to how data is written to disk got no more than that ticket did. Every pull request waited for the owner's approval before it merged, whatever it changed.
+Steps that guard against a costly mistake take time and money on every change that goes through them, and most changes hold no such mistake. When one line of wording is planned, tested, reviewed and checked like a change to how data is written to disk, the steps cost more than the change, and the tests they add have to be kept up afterwards. When a change to how data is written to disk gets no more than the wording does, the mistake reaches the user. And a finished pull request that waits for its owner's approval waits for nothing when nothing in it is left for the owner to decide.
 
 ## Solution
 
-A change takes one of three tiers, set by what a mistake in it would cost. The agent assesses the tier and says why; when tickets are cut, each ticket is assessed then and carries its tier. The user may declare the tier instead, for one change or for everything, and a declaration decides. A light-tier change is reviewed by the main agent itself. A standard-tier change gets the one independent review. A core-tier change also has a test for every costly failure the spec states about the code it touches, and its reviewer checks those tests. A delivered pull request can merge without waiting for its owner once its checks pass.
+What a change goes through is set by what a mistake in it would cost. A small change is made directly. An ordinary change is tested to its acceptance criteria and read by the agent that made it. A costly change gets more: a test for each costly failure, an independent review and, where the user would see a difference, a check of the documents. The agent says which of them it takes a change for, and the user's word goes before the agent's. A delivered pull request can merge without waiting for its owner once its checks pass.
 
 ## Functional Requirements
 
-### risk-tiers::REQ-001 A change takes one of three tiers
+### risk-tiers::REQ-001 What a mistake would cost sets what a change goes through
 
-Applies to every change carried out through `/implement`, other than a closeout ticket.
+Applies to every change an agent makes for the user, a change made during a closeout included.
 
-- risk-tiers::REQ-001/AC-01: A change takes the light, the standard or the core tier. The tier is set by what a mistake in the change would cost. It is not set by the number of lines changed, and not by how the change arrived: a change made from a ticket, from a spec or from a request is judged the same way, and so is a change whose requirements were first aligned with the user.
-- risk-tiers::REQ-001/AC-02: The light tier is for a change in which a mistake is cheap: it would be seen the first time the changed thing is used, and reverting the change would undo it. Wording, a style, one interaction on one surface, a local defect with a visible symptom, a document, and a small fix to a test or a tool are of this kind.
-- risk-tiers::REQ-001/AC-03: The core tier is for a change in which a mistake could lose or corrupt the user's data, produce a wrong figure that nobody would notice, or open a security hole: a change to how such data is written or deleted, to how such a figure is computed, or to what a boundary admits.
-- risk-tiers::REQ-001/AC-04: The standard tier is for every other change.
+- risk-tiers::REQ-001/AC-01: A change is small, ordinary or costly by what a mistake in it would cost. The number of lines it changes does not decide it, and neither does how the change arrived: from a request, a ticket or a spec, with or without requirements aligned beforehand.
+- risk-tiers::REQ-001/AC-02: A change is small where a mistake in it would be seen at a glance and reverting the change would undo it: one component of an interface, the way one thing is displayed, one notice.
+- risk-tiers::REQ-001/AC-03: A change is costly where a mistake in it could lose or damage the user's data, give a wrong figure that nobody would notice, or open a security hole. The agent can name the data, the figure or what would be let through; where it cannot, the change is not costly. Where only a part of a change is costly, what is asked of a costly change is asked of that part.
+- risk-tiers::REQ-001/AC-04: Every other change is ordinary.
 
-### risk-tiers::REQ-002 Who sets the tier
+### risk-tiers::REQ-002 Who judges the cost
 
-- risk-tiers::REQ-002/AC-01: Before it starts a change, the agent assesses its tier and states it in its reply with the reason, in terms of what a mistake would cost.
-- risk-tiers::REQ-002/AC-02: When tickets are cut, the agent cutting them assesses the tier of each, shows it with the breakdown the user approves, and writes it into the ticket with its reason. A ticket's tier is the one written in it. A ticket that states none is assessed by the agent that implements it.
-- risk-tiers::REQ-002/AC-03: The user may declare the tier: for one change, for a set of tickets, for a project, or for every change. A declaration decides, over the agent's assessment and over the tier written in a ticket. Where more than one declaration covers a change, the narrowest applies.
-- risk-tiers::REQ-002/AC-04: The agent may raise a tier and never lowers one. When the reason for the tier stops holding while the change is being made, because the change reaches what REQ-001/AC-03 describes or a mistake in it is no longer cheap, the change goes on at the higher tier and the agent says so. It takes no tier below the one it assessed at the start or the one written in the ticket.
-- risk-tiers::REQ-002/AC-05: Under a declaration of the user's, the agent keeps the declared tier. Where it would have assessed a higher one, it says so, before it starts where that already shows and otherwise as soon as it shows, and the declared tier still applies.
-- risk-tiers::REQ-002/AC-06: The delivery note states the tier and where it came from: the agent's assessment, the ticket, or the user's declaration.
-- risk-tiers::REQ-002/AC-07: A change raised to the core tier after its review has handed back is not reviewed again to make up REQ-005/AC-02. The delivery note says that the review was handed over as for a change that is not core tier.
+- risk-tiers::REQ-002/AC-01: Before it starts a change that is not small, the agent says whether the change is ordinary or costly, and why.
+- risk-tiers::REQ-002/AC-02: When tickets are cut, the agent cutting them judges each ticket except the closeout ticket, shows the judgement and its reason with the breakdown the user approves, and writes both into the ticket.
+- risk-tiers::REQ-002/AC-03: What the user has declared decides, over the agent's judgement and over what a ticket says.
+- risk-tiers::REQ-002/AC-04: A ticket that says costly is implemented as a costly change, and so is a ticket of the earlier form that gives its risk tier as core. For any other ticket the agent that implements it judges.
 
-### risk-tiers::REQ-003 Alignment is decided apart from the tier
+### risk-tiers::REQ-003 Alignment is decided apart from the cost
 
-- risk-tiers::REQ-003/AC-01: Whether a change's requirements are aligned with the user before it is coded depends on whether there is a requirement or an acceptance criterion to align or a decision to make. It does not depend on the tier. A change with nothing to align and no decision to make starts at the implementation, at any tier.
-- risk-tiers::REQ-003/AC-02: A change whose requirements were aligned is written up through `/to-spec` before it is implemented, at any tier, the light tier included. A change with nothing aligned is not written up through `/to-spec`, at any tier; the statements it makes untrue or leaves missing reach the spec through the document questions of REQ-004/AC-04 at the light tier, and through the main agent's write-back at the others ([delivery-flow::REQ-002/AC-01](delivery-flow.md)).
-- risk-tiers::REQ-003/AC-03: When a requirement to align or a decision to make turns up while a change is being made, the agent stops and aligns it with the user, at any tier. A finding of the review left for the user to decide is the exception: it is handled as [post-implementation-check::REQ-008/AC-02](post-implementation-check.md) says.
-- risk-tiers::REQ-003/AC-04: Writing a change up through `/to-spec` does not cut it into tickets. Whether a change is cut into tickets depends on whether its work spans more than one session, not on its tier.
-- risk-tiers::REQ-003/AC-05: A choice that `/feature-decisions` has settled is not a decision to make in the sense of risk-tiers::REQ-003/AC-01 and risk-tiers::REQ-003/AC-03, at any tier. The change follows [feature-decisions::REQ-001/AC-03](feature-decisions.md).
+- risk-tiers::REQ-003/AC-01: Whether anything is aligned with the user before a change is made depends on whether there is a requirement to settle or a trade-off for the user to choose. It does not depend on what a mistake would cost.
+- risk-tiers::REQ-003/AC-02: Requirements aligned with the user are written up through `/to-spec`. What a change decides without such requirements reaches the documents as [delivery-flow::REQ-002/AC-01](delivery-flow.md) says or, for a small change, as risk-tiers::REQ-004/AC-04 says.
+- risk-tiers::REQ-003/AC-03: When a requirement to settle or a trade-off for the user turns up while a change is being made, the agent asks before it goes on with what depends on the answer. A finding of the review that needs the user's decision is handled as [post-implementation-check::REQ-008/AC-02](post-implementation-check.md) says instead.
+- risk-tiers::REQ-003/AC-04: Whether a change is cut into tickets depends on whether its work spans more than one session, not on what a mistake would cost.
+- risk-tiers::REQ-003/AC-05: A choice that `/feature-decisions` has settled is not put to the user again. The change follows [feature-decisions::REQ-001/AC-03](feature-decisions.md).
 
-### risk-tiers::REQ-004 The light tier
+### risk-tiers::REQ-004 A small change is made directly
 
-- risk-tiers::REQ-004/AC-01: Before coding, the main agent writes the success criteria in its reply: for a defect, the wrong behaviour and how it is reproduced; for a change of behaviour, the behaviour afterwards. Where the change is made from a ticket, the ticket's acceptance items are the criteria. Where it is made from a spec that `/to-spec` wrote or rewrote for it, the criteria are the acceptance criteria of that spec within the scope of this round, as `/to-spec`'s rules on the scope of a check set it.
-- risk-tiers::REQ-004/AC-02: Each behaviour in the criteria gets a test, written or changed as `/tdd` says, or the delivery note says why a test of it has no value.
-- risk-tiers::REQ-004/AC-03: The review is the main agent's own, as [post-implementation-check::REQ-004/AC-05](post-implementation-check.md) says. Where the change is made from a ticket or from a spec, the main agent also finds, for each criterion that AC-01 takes from them, where it is implemented and what guards it, by the rule the independent reviewer follows ([post-implementation-check::REQ-005/AC-03](post-implementation-check.md)), and writes what it found unmet into the delivery note as a finding.
-- risk-tiers::REQ-004/AC-04: The main agent itself answers which statements in the documents the change made untrue and which are missing, after searching the documents for the names the change touched, and rewrites them. No document check is handed over.
-- risk-tiers::REQ-004/AC-05: The runs, the delivery note and the delivery are those of any change ([delivery-flow](delivery-flow.md)).
+- risk-tiers::REQ-004/AC-02: A small change that alters only looks or wording gets no test. One that alters logic gets one.
+- risk-tiers::REQ-004/AC-03: The agent that made the change looks at the result and at the diff before it delivers. Nobody else reviews it.
+- risk-tiers::REQ-004/AC-04: In the documents, only the statements the change made untrue are corrected.
+- risk-tiers::REQ-004/AC-05: The tests that concern the change pass before the delivery, which is made through a pull request.
+- risk-tiers::REQ-004/AC-06: A small change does not go through `/implement`.
 
-### risk-tiers::REQ-005 What the core tier adds to the standard tier
+### risk-tiers::REQ-005 What a costly change gets on top
 
-- risk-tiers::REQ-005/AC-01: A core-tier change has a case for every entry under "Failure modes and boundaries" that states a costly failure in the sense of [project-documents::REQ-003/AC-01](project-documents.md) and concerns the code the change touched. The entries are those of the specs of the features that code implements, whether or not the change added or rewrote them. An entry that cannot be driven is a stated gap. The agent names these entries in its list of planned cases ([delivery-flow::REQ-004/AC-01](delivery-flow.md)).
-- risk-tiers::REQ-005/AC-02: The handoff to the reviewer says that the change is core tier. The reviewer checks AC-01 entry by entry: an entry with neither a case nor a stated gap is a finding. Its handback gives the number of entries it checked, beside the two numbers of [post-implementation-check::REQ-007/AC-03](post-implementation-check.md).
-- risk-tiers::REQ-005/AC-05: In everything else a core-tier change is treated as a standard-tier change.
+- risk-tiers::REQ-005/AC-01: The agent lists the ways the change could do the damage it was judged costly for. Each of them has a test or a stated gap.
+- risk-tiers::REQ-005/AC-05: Whatever else is asked of a costly change is stated where it applies: the independent review in [post-implementation-check::REQ-004](post-implementation-check.md), the check of the documents in [project-documents::REQ-005](project-documents.md), and a local test command that gets no decision in [delivery-flow::REQ-007/AC-11](delivery-flow.md). In everything else it is treated as an ordinary change.
 
 ### risk-tiers::REQ-006 Merging without approval
 
-- risk-tiers::REQ-006/AC-01: A delivered pull request is merged without waiting for its owner, at any tier and whether or not it changes executable content, unless the project declares the capability off in its capability declaration. A project that does not declare the capability has it on, except a project whose declaration still names the capability it replaced and not this one: for that project the capability is unconfirmed, the user is asked once, and the answer is written into the declaration in place of the old name.
-- risk-tiers::REQ-006/AC-02: The main agent merges a pull request itself, without asking, when all of these hold: the project has the capability on; the checks passed, that is every CI run on the pull request's head succeeded, or, in a repository with no CI that pull requests trigger, no command of the full local run ([delivery-flow::REQ-001/AC-03](delivery-flow.md)) failed; the pull request's head is the commit that was handed over for delivery; the user has not asked to see this change before it merges; the delivery note lists no rewrite of an ADR entry ([project-documents::REQ-009/AC-02](project-documents.md)); and [delivery-flow::REQ-002/AC-10](delivery-flow.md) does not hold the merge.
-- risk-tiers::REQ-006/AC-03: Where any of them does not hold, the merge waits for the user's approval ([delivery-flow::REQ-002/AC-06](delivery-flow.md)).
-- risk-tiers::REQ-006/AC-04: The delivery note of such a change says, before the pull request is opened, that it will be merged once its checks pass, under the capability. After the merge the main agent tells the user the pull request's address, that it was merged without approval, and the merge commit.
+- risk-tiers::REQ-006/AC-01: A delivered pull request is merged without waiting for its owner, whatever it changes and whatever a mistake in it would cost, unless the project declares the capability off in its capability declaration. A project that does not declare the capability has it on, except a project whose declaration still names the capability it replaced and not this one: for that project the capability is unconfirmed, the user is asked once, and the answer is written into the declaration in place of the old name.
+- risk-tiers::REQ-006/AC-02: The agent merges a pull request without asking when all of these hold: the project has the capability on; the pull request's head is the commit that was handed over for delivery; every CI run on that head succeeded, or, in a repository with no CI that pull requests trigger, every check that was to run locally for this delivery passed; nothing is left for the user to decide, and the pull request has no conflict; the user has not asked to see this change before it merges; and the pull request rewrites no existing ADR.
+- risk-tiers::REQ-006/AC-03: Where any of them does not hold or has not been verified, the merge waits for the user's approval.
+- risk-tiers::REQ-006/AC-04: After such a merge the agent tells the user that the pull request was merged without approval.
 - risk-tiers::REQ-006/AC-05: The merge is made the way an approved merge is made.
-- risk-tiers::REQ-006/AC-07: When the capability is asked about, the user is told what it reaches: every delivered pull request, those that change code and those of the core tier among them, once the conditions of AC-02 hold. A user who turns it on is then asked which files or directories they want to see before a merge, and the answer is written as a standing request in the project's `AGENTS.md`, naming each file or directory.
-- risk-tiers::REQ-006/AC-08: The user asks to see a change before it merges (AC-02) either for one change, in the conversation, or as a standing request written where the agent's instructions are. A standing request that names files or directories holds for a pull request that changes any of them, whatever else the pull request changes, and that pull request waits for approval.
-- risk-tiers::REQ-006/AC-09: Whether the capability is on, and which standing requests to see a change first exist, are read from the default branch, not from the pull request. A pull request that turns the capability on, or removes a standing request, does not merge itself by it.
+- risk-tiers::REQ-006/AC-07: When the capability is asked about, the user is told what it reaches: every delivered pull request, those that change code and costly ones among them, once the conditions of risk-tiers::REQ-006/AC-02 hold. A user who turns it on is then asked which files or directories they want to see before a merge, and the answer is written as a standing request in the project's `AGENTS.md`, naming each file or directory.
+- risk-tiers::REQ-006/AC-08: The user asks to see a change before it merges either for one change, in the conversation, or as a standing request that names files or directories, in the user's global instructions or in the project's `AGENTS.md`. A standing request holds for a pull request that changes any of them, whatever else the pull request changes.
+- risk-tiers::REQ-006/AC-09: Whether the capability is on, and which standing requests the project's `AGENTS.md` holds, are read from the default branch, not from the pull request. A pull request that turns the capability on, or removes a standing request, does not merge itself by it.
 
 ## Failure modes and boundaries
 
-1. **A change assessed as light reaches riskier code while it is being made.** The agent raises it and says so; the steps of the higher tier that it has not yet done are done before the delivery (REQ-002/AC-04), except the core-tier handover once the review has handed back (REQ-002/AC-07).
-2. **The user declares a tier below the one the agent would assess.** The declared tier is taken. The agent says beforehand which tier it would have assessed, and the delivery note records the declaration (REQ-002/AC-05, AC-06).
-3. **A ticket's tier and a declaration of the user's differ.** The declaration applies (REQ-002/AC-03).
-4. **A ticket states no tier**, such as one written by hand. The agent that implements it assesses the tier (REQ-002/AC-02).
-5. **A fix to a finding of the review reaches what REQ-001/AC-03 describes in a standard-tier change.** The change goes on at the core tier, and the review is not repeated (REQ-002/AC-07).
-6. **A light-tier ticket of a feature cut into several tickets.** The main agent checks its acceptance items (REQ-004/AC-03). The feature's closeout, where it has one, checks the whole feature as before.
-7. **A check fails on a pull request delivered under REQ-006.** After the fix the conditions of REQ-006/AC-02 are judged again on the new head.
-8. **A light-tier change decides behaviour for a feature that has no spec.** [project-documents::REQ-012/AC-05](project-documents.md) applies, as it does at any tier.
+1. **A check fails on a pull request delivered under risk-tiers::REQ-006.** After the fix the conditions of risk-tiers::REQ-006/AC-02 are judged again on the new head.
 
 ## Implementation Decisions
 
-- The tier rules have one home, a reference file of `/implement` that `/to-tickets` also has the cutting agent read.
-- `/implement` opens by settling the tier: a declaration of the user's where one covers the change, otherwise the tier written in the ticket, otherwise the agent's own assessment.
-- `/to-tickets` shows each ticket's tier in the breakdown it puts to the user, and the ticket templates carry a line for the tier and its reason.
-- The reviewer's entry-by-entry check is in the reference file of `/review-code` that both review skills have the reviewer read. `/tdd`'s list of planned cases names the entries of REQ-005/AC-01.
-- One capability ID in the registry of `/repo-scaffold` carries the merge of REQ-006. Its section holds only `enabled`.
-- `/github-ops`'s rule that a merge needs the user's explicit authorization gains the one exception of REQ-006. The delivery sub-agent never merges.
-- What the user is told and asked when the capability is asked about (REQ-006/AC-07) is in the registry, with the capability's definition. What counts as a request to see a change first (REQ-006/AC-08) is with the conditions of the merge, in the delivery rules of `/implement`.
-- A declaration that is to outlast a conversation is written where the agent's instructions are: a project's `AGENTS.md` for that project, the owner's global instructions for every project. Those files are the owner's; the global instructions are outside this repository, and their outline of the flow follows this spec.
+- The question of cost is asked at the head of `/implement`, and `/to-tickets` has the agent that cuts tickets apply it from there. What a small change is and how it is made stand in the owner's global instructions, outside this repository.
+- One capability ID in the registry of `/repo-scaffold` carries the merge of risk-tiers::REQ-006. Its section holds only `enabled`. The conditions of the merge and what the user is asked stand beside its definition.
+- `/github-ops`'s rule that a merge needs the user's explicit authorization has the one exception of risk-tiers::REQ-006. The delivery sub-agent never merges.
+- A declaration of the user's that is to outlast a conversation is written where the agent's instructions are: a project's `AGENTS.md` for that project, the owner's global instructions for every project.
 
 ## Out of Scope
 
-- A list of core paths that a script compares with a change's diff, and any setting of the tier that rests on file paths. A list true to the criterion of REQ-001/AC-03, tried on one project, covered most of that project's product changes; a list by file also counts an unrelated edit to a listed file, misses a change made to a listed file's behaviour from another file, and grows with the project.
-- A second reader of the agent's assessment of the tier. The user sees the tier in the reply and in the ticket breakdown, and may declare another.
-- A smaller model for the reviewer in any tier.
-- Running every test locally before a core-tier change is reviewed. The pull request's CI carries the full run.
-- The tier of an executable change a closeout ticket makes. [closeout-path](closeout-path.md) decides its path.
+- A list of core paths that a script compares with a change's diff, and any judgement of the cost that rests on file paths. A list by file counts an unrelated edit to a listed file, misses a change made to a listed file's behaviour from another file, and grows with the project.
+- A second reader of the agent's judgement of the cost. The user sees it in the reply and in the ticket breakdown, and may declare another.
