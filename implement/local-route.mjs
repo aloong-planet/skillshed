@@ -1,8 +1,14 @@
 #!/usr/bin/env node
-// Decide whether a full local test command runs for a clean delivery commit (implement/full-verification-gate.md).
+// Decide whether a full local test command runs for a clean delivery commit.
 // Without CI path routing, use tracked command/input pairs from the repository root:
 //   node local-route.mjs --local-inputs --base <fork point> --command <command>
 // Skip a declared command only when its inputs and the selection machinery are unchanged and all unowned changes are inert.
+// The pairs are local-test-inputs.json, a tracked file at the repository root: [[command, [input path, ...]], ...], each
+// path a literal repository file. List every file the command and its child processes import, read or copy, with the
+// dependency configuration they use, and list a shared file under every command that uses it. A docs/ or .md file that
+// is not listed counts as inert. Where a command reads a list of path names, as from `git ls-files`, check which names
+// it uses and which additions, deletions and moves change its result. Do not declare a command whose inputs cannot be
+// listed that way.
 //
 // With CI routing, run from anywhere inside the clean checkout:
 //   node local-route.mjs --base <fork point> --router <path> --command <command>
@@ -14,13 +20,19 @@
 // whose pull_request names the fork point as base.sha and HEAD as head.sha, GITHUB_OUTPUT an empty file, and no
 // other GITHUB_ variable. It writes `<scope>=true` or `<scope>=false` for each scope into GITHUB_OUTPUT, and
 // `local-scope=<scope>` where it declares the command under that scope. Its own output is printed as it is,
-// followed by what it wrote into GITHUB_OUTPUT and the decision.
+// followed by what it wrote into GITHUB_OUTPUT and the decision. A routing that is not a Node script, or has another
+// interface, is wrapped by the project in a Node script that the workflow's `changes` job runs.
 //
-// Exit codes: 0 the command does not run: the routing declares it under a scope and writes `<scope>=false`.
-// 1 it runs: the scope is selected, or the routing declares no scope for the command. 2 no decision, so it runs: a
-// usage error, uncommitted changes, a fork point that is not a commit, a router that is not a tracked file, the
-// routing exiting with another code, killed or not finishing in time, or GITHUB_OUTPUT with a line of another form,
-// a key written twice, no line for any scope, or a declared scope with no line.
+// The decision holds for the commit it was asked on: ask again on another one. It is for full test commands only. Other
+// repository checks and release verification run by rules of their own.
+//
+// Exit codes: 0 the command does not run: the routing writes `<scope>=false` for the scope it declares it under, or the
+// pairs allow the skip described above. 1 it runs: the declared scope is selected, or the pairs do not allow the skip.
+// 2 no decision: a command that is not declared, a usage error, uncommitted changes, a fork point that is not a commit,
+// a pair file or router that is not a tracked file, pairs of another form, the routing exiting with another code, killed
+// or not finishing in time, or GITHUB_OUTPUT with a line of another form, a key written twice, no line for any scope, or
+// a declared scope with no line. Remove a cause that lies in the call or the checkout, such as a mistyped argument or
+// uncommitted changes, and ask again. Section 「验证」 of SKILL.md says what follows where there is still no decision.
 //
 // Tests: local-route.test.mjs next to this file for its rules, delivery-flow.test.mjs for its command line; each
 // header says how to run it.
@@ -79,9 +91,10 @@ export function readOutput(text) {
   return { scopes, declared }
 }
 
-/** The exit code for GITHUB_OUTPUT as readOutput reads it: 0 where it declares a scope it writes false for, else 1. */
+/** The exit code for GITHUB_OUTPUT as readOutput reads it: 2 where it declares no scope, 1 where that scope is true, else 0. */
 export function decision({ scopes, declared }) {
-  return declared === null || scopes.get(declared) ? 1 : 0
+  if (declared === null) return 2
+  return scopes.get(declared) ? 1 : 0
 }
 
 const MANIFEST = 'local-test-inputs.json'
@@ -106,20 +119,13 @@ export function readInputs(text, pathSyntax = nativePath) {
 function selectorPaths(root, entry, present, deleted) {
   const paths = new Set()
   const componentsOnDisk = new Set()
-  const missing = new Set()
-  const folded = path => path.normalize('NFD').toUpperCase()
   function trace(absolute) {
     let current = nativePath.parse(absolute).root
     const parts = absolute.slice(current.length).split(sep)
     let links = 0
     while (parts.length) {
       current = join(current, parts.shift())
-      const stat = lstatSync(current, { throwIfNoEntry: false, bigint: true })
-      if (!stat) {
-        const name = relative(root, current).split(sep).join('/')
-        missing.add(folded(name))
-        continue
-      }
+      const stat = lstatSync(current, { bigint: true })
       componentsOnDisk.add(`${stat.dev}:${stat.ino}`)
       if (!stat.isSymbolicLink()) {
         current = realpathSync.native(current)
@@ -137,8 +143,6 @@ function selectorPaths(root, entry, present, deleted) {
   }
   const dir = nativePath.dirname(trace(entry))
   trace(join(dir, 'inert-path.mjs'))
-  const gateDir = nativePath.dirname(trace(join(dir, 'change-scope.mjs')))
-  for (const file of ['inert-path.mjs', 'vendor/typescript/typescript.cjs']) trace(join(gateDir, file))
   for (const path of present) {
     const stat = lstatSync(join(root, path), { throwIfNoEntry: false, bigint: true })
     if (stat && componentsOnDisk.has(`${stat.dev}:${stat.ino}`)) paths.add(path)
@@ -149,18 +153,14 @@ function selectorPaths(root, entry, present, deleted) {
     const canonical = join(realpathSync.native(parent), relative(parent, join(root, path)))
     const name = relative(root, canonical).split(sep).join('/')
     if ([...paths].some(file => file === name || file.startsWith(`${name}/`))) paths.add(path)
-    else if (missing.has(folded(name))) throw new Error(`cannot rule out a deleted selection file at ${JSON.stringify(path)}`)
   }
   return paths
 }
 
-const selectorDependencies = ['change-scope.mjs', 'inert-path.mjs', 'vendor/typescript/typescript.cjs']
-
 export function localRunReason(declarations, changed, command, scriptPath, resolvedPaths = [], changedContainers = new Set()) {
   const inputs = declarations.get(command)
-  if (!inputs) return 'the command has no declaration'
   const skillDir = posix.dirname(scriptPath)
-  const machinery = [MANIFEST, scriptPath, ...selectorDependencies.map(file => posix.join(skillDir, file)), ...resolvedPaths]
+  const machinery = [MANIFEST, scriptPath, posix.join(skillDir, 'inert-path.mjs'), ...resolvedPaths]
   const owned = new Set([...declarations.values()].flat())
   for (const path of changed) {
     if (machinery.some(file => file === path || file.startsWith(`${path}/`))) return `selection changed at ${JSON.stringify(path)}`
@@ -216,6 +216,10 @@ function main(argv) {
       if ([before, after].some(mode => mode === '120000' || mode === '160000')) containers.add(path)
     }
     const scriptPath = relative(root, realpathSync(fileURLToPath(import.meta.url))).split(sep).join('/')
+    if (!declarations.has(command)) {
+      console.log(`local-route: ${MANIFEST} does not declare ${JSON.stringify(command)}: no decision`)
+      return 2
+    }
     const reason = localRunReason(declarations, changed, command, scriptPath, selectorPaths(root, process.argv[1], present, deleted), containers)
     console.log(`local-route: ${MANIFEST}, ${JSON.stringify(command)}: ${reason ?? 'no input changed'}; ${reason === null ? 'it does not run' : 'it runs'}`)
     return reason === null ? 0 : 1
@@ -249,7 +253,7 @@ function main(argv) {
     const code = decision(written)
     const { declared } = written
     console.log(declared === null
-      ? `local-route: ${router} declares no scope for ${JSON.stringify(command)}: it runs`
+      ? `local-route: ${router} declares no scope for ${JSON.stringify(command)}: no decision`
       : `local-route: ${router} declares ${JSON.stringify(command)} under ${declared}, and ${declared}=${written.scopes.get(declared)}: ${code === 1 ? 'it runs' : 'it does not run'}`)
     return code
   } finally {
@@ -263,7 +267,7 @@ if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathS
   try {
     process.exitCode = main(process.argv.slice(2))
   } catch (e) {
-    console.error(`local-route: ${e instanceof Usage ? 'usage' : 'error'}: ${e.message}; no decision, so the command runs`)
+    console.error(`local-route: ${e instanceof Usage ? 'usage' : 'error'}: ${e.message}; no decision`)
     process.exitCode = 2
   }
 }

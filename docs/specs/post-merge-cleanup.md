@@ -42,7 +42,7 @@ A piece of work is the change a pull request belongs to; where the change was cu
 
 ## Implementation Decisions
 
-- The steps are a section of `/github-ops`, the skill loaded for a merge. `/implement`'s closeout path points to that section for a closeout that merges nothing.
+- The steps are a section of `/github-ops`, the skill loaded for a merge. `/implement` points to that section for a closeout that merges nothing.
 
 ## Out of Scope
 
