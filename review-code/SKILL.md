@@ -13,5 +13,6 @@ description: 对一段改动和它的测试做批判式审查,目标是找出真
 - 对每个新测试问一句：代码改坏成什么样它会红？答不出的是假通过，常见的样子见 [false-greens.md](false-greens.md)。靠读代码回答；`capabilities.toml` 启用了 `mutation-testing` 的，按 [mutation-testing.md](mutation-testing.md) 真的改坏了跑。
 - 换个地方也会有的问题，把同类的都查一遍，写明查了哪些。
 - 看看被删掉或改弱的测试。
+- 除了上面高代价的失败情形，不要求为分支、取值组合和不大会出现的边界补用例。
 
 交回：每条发现一段，写明 file:line、失败情形、严重程度，跑得出来的附复现命令和输出；没有发现就说没有。
