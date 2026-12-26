@@ -30,7 +30,7 @@ Then choose an entry point that matches the work:
 | Turn agreed requirements into a specification | [to-spec](to-spec/SKILL.md) |
 | Split a larger feature into implementable tickets | [to-tickets](to-tickets/SKILL.md) |
 | Implement an agreed specification, a ticket, or a requested change | [implement](implement/SKILL.md) |
-| Review an existing change or its tests | [review-code](review-code/SKILL.md) or [review-tests](review-tests/SKILL.md) |
+| Review an existing change or its tests | [review-code](review-code/SKILL.md) |
 
 Read the relevant skill before using it. The skills contain specific prerequisites and links to the instructions needed for each kind of work.
 
@@ -41,10 +41,10 @@ The collection connects discovery, design, delivery, and maintenance:
 1. **Establish facts and agree on requirements.** Use `grill-with-docs` to investigate the current system and resolve decisions with the user. Use `domain-modeling` for domain vocabulary and architectural decisions.
 2. **Make the design concrete.** Use `prototype` to resolve design questions and `to-spec` to record the agreed behavior, boundaries, and acceptance criteria. The rules for writing a specification live in one `to-spec` file that every step changing a specification reads first: what a specification holds and leaves out, one feature per specification, a size cap a script reports, and splitting by feature.
 3. **Divide work when needed.** Use `to-tickets` for work that spans multiple implementation sessions, with dependencies and, for each acceptance item, the gate, test, or evidence that guarantees it.
-4. **Implement and review.** Use `implement` to coordinate development, the runs that follow the change, and the independent review of the code, the tests and the acceptance criteria. `tdd` shapes the tests as they are written; `review-code` and `review-tests` define what the independent reviewer checks.
-5. **Check the documents, then deliver.** Before the delivery, `implement` uses `features-catalog` to hand a sub-agent the check of specifications, decisions, terminology, and the other documents that describe the product against the implementation and against each other. The evidence the delivery note still lacks, such as screenshots and command output, is gathered next, by a sub-agent when that takes three or more commands, files, interface operations and screenshots. The delivery itself goes to another sub-agent and keeps one record, its delivery note, which becomes the pull request's description.
+4. **Implement and review.** Use `implement` to turn the requirement into a deliverable change: what the tests must cover, what runs locally and what is left to CI, and, where a mistake in the change would be costly, the independent review. `review-code` defines what that reviewer checks in the code and in its tests.
+5. **Check the documents, then deliver.** The agent that made a change corrects the specifications, decisions, terminology, and other documents it made untrue. Where a mistake in the change would be costly and the change alters what users see, a sub-agent then checks those documents against the implementation and against each other, as `features-catalog` describes. The evidence the delivery note still lacks, such as screenshots and command output, is gathered next, by a sub-agent when that takes three or more commands, files, interface operations and screenshots. The delivery itself goes to another sub-agent and keeps one record, its delivery note, which becomes the pull request's description.
 
-The individual skills define the detailed gates and exceptions. For example, `implement` gives each change a risk tier, light, standard or core, set by what a mistake in it would cost: a light-tier change is reviewed by the agent itself, and a core-tier change needs a test for every costly failure its spec states about the code it touches. It does not require every task to become a new specification or ticket.
+The individual skills define the detailed gates and exceptions. A small change, such as one component's look or one message, is made directly, without `implement`. For every other change, `implement` first asks whether a mistake in it would be costly, such as lost data or a wrong number nobody notices. A costly change needs a test, or a stated gap, for every such failure, and an independent review. An ordinary one is tested to its acceptance criteria and read by the agent that made it. The workflow does not require every task to become a new specification or ticket.
 
 ## Supporting skills
 
@@ -52,10 +52,8 @@ The individual skills define the detailed gates and exceptions. For example, `im
 | --- | --- |
 | [repo-scaffold](repo-scaffold/SKILL.md) | Establish the project conventions and capability declarations used by the workflow. |
 | [domain-modeling](domain-modeling/SKILL.md) | Clarify terminology, maintain the domain glossary, and record architectural decisions. |
-| [tdd](tdd/SKILL.md) | Develop through test-driven slices with tests that remain useful through refactoring. |
-| [review-code](review-code/SKILL.md) | Review assumptions, runtime behavior, security, and consistency in a commit range, and define the independent review's handback. |
-| [review-tests](review-tests/SKILL.md) | Review written tests for coverage, false greens, duplication, placement, and shared test resources. |
-| [features-catalog](features-catalog/SKILL.md) | Check project documents against the implementation and each other at the end of a change. |
+| [review-code](review-code/SKILL.md) | Review a commit range and its tests for real bugs, unguarded acceptance criteria, and tests that cannot fail. |
+| [features-catalog](features-catalog/SKILL.md) | Check project documents against the implementation and each other after a costly change that alters what users see, at the closeout of a feature cut into tickets, or on request. |
 | [github-ops](github-ops/SKILL.md) | Define conventions for branches, commits, pull requests, CI, and releases, and carry out a delegated delivery. |
 | [research](research/SKILL.md) | Investigate a question against primary sources and record the findings with their citations. |
 | [feature-decisions](feature-decisions/SKILL.md) | Hold the choices the owner has settled for recurring decisions in feature logic, with their conditions and exceptions. |
@@ -95,10 +93,9 @@ A change to a specification under `docs/specs/` is also checked, before it is co
 node to-spec/check-spec.mjs --base "$(git merge-base HEAD origin/main)"
 ```
 
-The change-scope helper, the local-route helper, the action-pin check, the template of a divided test job, the ADR check, the spec check and the CI routing scripts can be tested directly (the ADR check and the spec check need python3 3.11 or later):
+The local-route helper, the action-pin check, the template of a divided test job, the ADR check, the spec check and the CI routing scripts can be tested directly (the ADR check and the spec check need python3 3.11 or later):
 
 ```sh
-node --test implement/change-scope.test.mjs
 node --test implement/local-route.test.mjs implement/delivery-flow.test.mjs
 node --test github-ops/check-action-pins.test.mjs
 node --test github-ops/divided-test-job.test.mjs
@@ -107,13 +104,13 @@ node --test to-spec/project-documents-spec-check.test.mjs
 node --test github-ops/assets/ci-routing/ci-routing.test.mjs github-ops/assets/ci-routing/routing-rules.test.mjs
 ```
 
-For a local delivery from this repository, first apply the [verification gate](implement/full-verification-gate.md). On a clean delivery commit, look up each full test command that still needs a run. For example, with the verified fork point in `base`:
+For a local delivery from this repository, follow the verification section of [implement](implement/SKILL.md). On a clean delivery commit, look up each full test command that still needs a run. For example, with the verified fork point in `base`:
 
 ```sh
 node implement/local-route.mjs --local-inputs --base "$base" --command 'node --test github-ops/check-action-pins.test.mjs'
 ```
 
-The query only reports a decision. On exit 0, skip the test command. On any other result, run it. The [input declaration](local-test-inputs.json) lists each eligible command and every repository file it consumes, including shared helpers and copied assets. Keep those lists current when changing a suite. An unowned path keeps every command unless it is `docs`, is under the root `docs/` directory, or has the extension `.md` (case-insensitive). For example, changing `github-ops/check-action-pins.mjs` together with its README or spec selects only the action-pin suite. Changing `electron-scaffold/assets/mac-packaging.cjs` selects the packaging suite. Neither query needs the packaging dependencies. Repository checks above and release verification retain their own rules. Projects with CI path routing use the CI router as described in the [verification gate](implement/full-verification-gate.md).
+The query only reports a decision. On exit 0, skip the test command; on exit 1, run it. Exit 2 is no decision, as for a command that is not declared: the verification section of [implement](implement/SKILL.md) says what happens then. The [input declaration](local-test-inputs.json) lists each eligible command and every repository file it consumes, including shared helpers and copied assets. Keep those lists current when changing a suite. An unowned path keeps every declared command unless it is `docs`, is under the root `docs/` directory, or has the extension `.md` (case-insensitive). For example, changing `github-ops/check-action-pins.mjs` together with its README or spec selects only the action-pin suite. Changing `electron-scaffold/assets/mac-packaging.cjs` selects the packaging suite. Neither query needs the packaging dependencies. Repository checks above and release verification retain their own rules. Projects with CI path routing use the CI router as described in the header of [local-route.mjs](implement/local-route.mjs).
 
 The packaging helper's tests also need `electron-builder` and its dependency tree. To provide them without adding dependencies to this checkout, install them in a temporary directory with pnpm:
 

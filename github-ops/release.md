@@ -11,13 +11,13 @@
 | **正式版 tag**:干净 tag(如 `v0.6.0`) | 正式版 | **Latest** |
 | **预发布 tag**:带预发布后缀(`-alpha`/`-beta`/`-rc`/`-dev`) | 迭代版 | **Pre-release** |
 
-- **macOS 安装包先看项目能力声明**:读 `capabilities.toml` 的 `client-framework` 与 `macos-distribution`(读写规则见全局指令的「项目能力声明」节),先按前者、再按后者分支——
-  - `client-framework` 未确认(缺失或取值未登记)→ 按全局指令停下来问。
-  - `client-framework` 为 `"none"` → `macos-distribution` 不适用:按全局指令写明不适用,本文件里凡涉及 macOS 安装包的步骤一并跳过。
+- **macOS 安装包先看项目能力声明**:读 `capabilities.toml` 的 `client-framework` 与 `macos-distribution`,先按前者、再按后者分支——
+  - `client-framework` 缺失或取值未登记 → 停下来问用户。
+  - `client-framework` 为 `"none"` → `macos-distribution` 不适用:写明不适用,本文件里凡涉及 macOS 安装包的步骤一并跳过。
   - `client-framework` 为 `"electron"`、`"tauri"` 或 `"native"` → 按 `macos-distribution`:
     - `enabled = true` → 按 `/repo-scaffold` 能力登记表里该 ID 的[实现指南](../repo-scaffold/capabilities-registry.md),取与 `client-framework` 对应的那份完整读取(下称 macOS 指南),按其中发版时的 macOS 步骤执行;该文档的条文与本文件同等生效。登记表写明没有指南的,按登记表停下来。
     - `enabled = false` → 产出里写明「按项目能力声明,macos-distribution 未启用,该项跳过」,本文件里凡涉及 macOS 安装包的步骤一并跳过。
-    - 缺失 → 未确认,按全局指令停下来问。
+    - 缺失 → 停下来问用户。
 
 ### Release note 必填(不留空)
 

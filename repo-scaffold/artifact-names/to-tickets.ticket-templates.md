@@ -9,3 +9,6 @@
 | 这是收口票。 | This is the closeout ticket. |
 | 核对 commit | Checked commit |
 | 产品验收 | Product acceptance |
+| 改错代价 | Cost of a mistake |
+| 高代价 | costly |
+| 普通 | ordinary |

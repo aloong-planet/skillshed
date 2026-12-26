@@ -21,13 +21,13 @@
 |---|---|
 | `docs/.workings/<slug>/` | 本地票、需求对齐记录、feature checklist、每次交付的交付说明 |
 
-**`docs/.workings/` 不进仓库(仓库 `.gitignore` 忽略整个目录),内容保留、不删,但不得被任何 skill 当作可靠依据。** 用 worktree 工作时写在哪个检出里,见全局指令「施工记录存储」节。 读它只为回答「这件事当时为什么这么做」,不得据以推断现状。与结论类文档冲突时一律以结论类为准,**且不必回头修改施工记录**——它就该保持当时的样子。它是隐藏目录,不参与文档发布,也不被 `docs/**/*.md` 这类 glob 匹配。
+**`docs/.workings/` 不进仓库(仓库 `.gitignore` 忽略整个目录),内容保留、不删,但不得被任何 skill 当作可靠依据。** 用 worktree 工作时也写在主检出里,否则随 worktree 一起删掉。读它只为回答「这件事当时为什么这么做」,不得据以推断现状。与结论类文档冲突时一律以结论类为准,**且不必回头修改施工记录**——它就该保持当时的样子。它是隐藏目录,不参与文档发布,也不被 `docs/**/*.md` 这类 glob 匹配。
 
 ## 探查时先读这些
 
 动手改代码或提方案之前,先读:
 
-- `docs/CONTEXT.md` 的目录,用到的术语再取单条(读法见全局指令「读项目词汇表 `CONTEXT.md`」);若存在 `docs/CONTEXT-MAP.md`,按它找到与当前话题相关的那个上下文的 `CONTEXT.md`(格式与推断规则见 `/domain-modeling` 的 `CONTEXT-FORMAT.md`)
+- `docs/CONTEXT.md` 的目录,用到的术语再取单条;若存在 `docs/CONTEXT-MAP.md`,按它找到与当前话题相关的那个上下文的 `CONTEXT.md`(格式与推断规则见 `/domain-modeling` 的 `CONTEXT-FORMAT.md`)
 - `docs/adr/` 中与本次改动区域相关的 ADR;多上下文仓库还要看该上下文目录下的 `docs/adr/`
 
 **这些文件不存在时静默继续。** 不得提示它们缺失,不得建议提前创建——`/domain-modeling` 会在术语或决策真正敲定时懒创建。

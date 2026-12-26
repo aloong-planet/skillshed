@@ -41,7 +41,7 @@ workflow)时明确报错退出,不退回"最近一次"。⚠️ `gh run list --c
 串联 workflow 在前一个结束后超过 `SETTLE` 秒才建出的仓库,必须调大 `SETTLE`。只想盯其中一个 workflow 时显式传 `--workflow`。
 脚本无任何项目硬编码:它从启动它的那条命令的当前目录认仓库(靠 `gh` 推断)、读 `HEAD`。**启动它的那条命令必须自己进入目标检出**(`HEAD` 是要盯的 commit 的那个检出;盯指定 run 的,该 run 所属仓库的检出),写成 `( cd <检出的绝对路径> || exit 2; <skill-dir>/watch-ci.sh … )`,不得靠上一次工具调用留下的当前目录——当前目录不一定带到下一次调用,而在别的检出里启动时,脚本盯的是那个检出的 `HEAD`,照样打印结论并以 0 或 1 退出。不得写成 `cd <检出> && …`:`cd` 失败时这条命令的退出码是 1,与「有 run 没成功」同码。
 **退出码为 0 或 1 的,把它当作要盯的 commit 或 run 的 CI 结论之前,必须核对脚本输出的第一行**:锚定 `HEAD` 时这一行以 `Anchored to HEAD <短 SHA>` 开头,盯指定 run 时以 `Polling run <run-id>` 开头。`<短 SHA>` 不是要盯的 commit 的完整 SHA 的开头一段,或 `<run-id>` 不是要盯的 run 的,这次的结论与退出码属于别的 commit 或 run,不得使用;自己运行的,必须在目标检出里重新运行。
-轮询 conclusion 到 completed,逐个 run 打印 conclusion 与各 job;退出码:全部 run 均为 success→0,任一 run 为其他结论(含 cancelled、skipped)→1,脚本错误、等不到 run 或超时→2。可后台跑,完成自动通知;它在跑时的等待必须按全局指令「等待后台工作」进行。
+轮询 conclusion 到 completed,逐个 run 打印 conclusion 与各 job;退出码:全部 run 均为 success→0,任一 run 为其他结论(含 cancelled、skipped)→1,脚本错误、等不到 run 或超时→2。可后台跑,完成自动通知。
 **不得把它接进管道**:判据是调用行里 `watch-ci.sh` 之后不出现 `|`——管道把整条命令的退出码换成末段命令的,上面那三个码当场丢失,而合并要靠它们挡住。要截断输出就先重定向到文件,取到退出码之后再读文件(机制与「用退出码数组补救」的二次陷阱见 review-code/false-greens.md 形态六)。
 
 ## 交给子 agent 盯
