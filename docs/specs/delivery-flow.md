@@ -8,7 +8,7 @@ Once a change works, delivering it can cost more than making it did. The same te
 
 ## Solution
 
-The agent runs locally what the change affects and leaves the rest to the pull request's CI. A test command the CI does not carry runs locally where the project's declarations say the change can reach what it tests, or where a mistake in the change would be costly. Gathering evidence that takes several steps, and making the delivery, go to sub-agents on smaller models. One record is kept, the delivery note, and nothing is written after the merge.
+The agent runs locally what the change affects and leaves the rest to the pull request's CI. Whether a test command the CI does not carry runs locally depends on what the project declares and, where that gives no decision, on what a mistake in the change would cost. Gathering evidence that takes several steps, and making the delivery, go to sub-agents on smaller models. One record is kept, the delivery note, and nothing is written after the merge.
 
 ## Functional Requirements
 
@@ -16,7 +16,7 @@ The agent runs locally what the change affects and leaves the rest to the pull r
 
 Applies to the runs that verify a change made through `/implement`.
 
-- delivery-flow::REQ-001/AC-01: Before the delivery, the type check, the lint and the tests the change affects pass locally. Where the project's capability declaration gives the commands of the lint or of the end-to-end suite, those are the commands that run.
+- delivery-flow::REQ-001/AC-01: Before the delivery, the type check, the lint and the tests the change affects pass locally. Whenever the lint or the end-to-end tests run, they run with the commands the project's capability declaration gives for them, where it gives any.
 - delivery-flow::REQ-001/AC-03: The whole test suite, the end-to-end tests and the smoke tests are left to the pull request's CI. For a test command that no CI run of the delivery carries, delivery-flow::REQ-007 decides.
 - delivery-flow::REQ-001/AC-09: Where a CI run on the pull request's head fails, the failure is fixed and the change is handed over for delivery again.
 

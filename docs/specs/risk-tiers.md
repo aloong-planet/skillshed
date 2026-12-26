@@ -8,7 +8,7 @@ Steps that guard against a costly mistake take time and money on every change th
 
 ## Solution
 
-What a change goes through is set by what a mistake in it would cost. A small change is made directly. An ordinary change is tested to its acceptance criteria and read by the agent that made it. A costly change gets more: a test for each costly failure, an independent review and, where the user would see a difference, a check of the documents. The agent says which of them it takes a change for, and the user's word goes before the agent's. A delivered pull request can merge without waiting for its owner once its checks pass.
+What a change goes through is set by what a mistake in it would cost. A small change is made directly. An ordinary change is tested to its acceptance criteria and read by the agent that made it. A costly change gets more: a test for each costly failure, an independent review and, where the user would see a difference, a check of the documents. The agent judges which of them a change is, and the user's word goes before the agent's. A delivered pull request can merge without waiting for its owner once its checks pass.
 
 ## Functional Requirements
 
@@ -39,7 +39,7 @@ Applies to every change an agent makes for the user, a change made during a clos
 ### risk-tiers::REQ-004 A small change is made directly
 
 - risk-tiers::REQ-004/AC-02: A small change that alters only looks or wording gets no test. One that alters logic gets one.
-- risk-tiers::REQ-004/AC-03: The agent that made the change looks at the result and at the diff before it delivers. Nobody else reviews it.
+- risk-tiers::REQ-004/AC-03: The agent that made the change looks at the result and at the diff before it delivers. The change gets no independent review of the kind [post-implementation-check::REQ-004/AC-01](post-implementation-check.md) asks for.
 - risk-tiers::REQ-004/AC-04: In the documents, only two things are done: the statements the change made untrue are corrected, and where the feature has a spec that lacks what the change decided, the sentence is added to it.
 - risk-tiers::REQ-004/AC-05: The type check, the lint and the tests that concern the change pass before the delivery, which is made through a pull request.
 - risk-tiers::REQ-004/AC-06: A small change does not go through `/implement`.

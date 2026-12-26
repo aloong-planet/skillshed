@@ -53,7 +53,7 @@ The individual skills define the detailed gates and exceptions. A small change, 
 | [repo-scaffold](repo-scaffold/SKILL.md) | Establish the project conventions and capability declarations used by the workflow. |
 | [domain-modeling](domain-modeling/SKILL.md) | Clarify terminology, maintain the domain glossary, and record architectural decisions. |
 | [review-code](review-code/SKILL.md) | Review a commit range and its tests for real bugs, unguarded acceptance criteria, and tests that cannot fail. |
-| [features-catalog](features-catalog/SKILL.md) | Check project documents against the implementation and each other after a costly change, at the closeout of a feature cut into tickets, or on request. |
+| [features-catalog](features-catalog/SKILL.md) | Check project documents against the implementation and each other after a costly change that alters what users see, at the closeout of a feature cut into tickets, or on request. |
 | [github-ops](github-ops/SKILL.md) | Define conventions for branches, commits, pull requests, CI, and releases, and carry out a delegated delivery. |
 | [research](research/SKILL.md) | Investigate a question against primary sources and record the findings with their citations. |
 | [feature-decisions](feature-decisions/SKILL.md) | Hold the choices the owner has settled for recurring decisions in feature logic, with their conditions and exceptions. |

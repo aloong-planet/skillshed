@@ -4,9 +4,11 @@
 //   node local-route.mjs --local-inputs --base <fork point> --command <command>
 // Skip a declared command only when its inputs and the selection machinery are unchanged and all unowned changes are inert.
 // The pairs are local-test-inputs.json, a tracked file at the repository root: [[command, [input path, ...]], ...], each
-// path a literal repository file. List every file the command and its child processes import, read or copy, and list a
-// shared file under every command that uses it. Do not declare a command whose inputs cannot be listed that way, or one
-// that reads docs/ or .md files: those count as inert.
+// path a literal repository file. List every file the command and its child processes import, read or copy, with the
+// dependency configuration they use, and list a shared file under every command that uses it. A docs/ or .md file that
+// is not listed counts as inert. Where a command reads a list of path names, as from `git ls-files`, check which names
+// it uses and which additions, deletions and moves change its result. Do not declare a command whose inputs cannot be
+// listed that way.
 //
 // With CI routing, run from anywhere inside the clean checkout:
 //   node local-route.mjs --base <fork point> --router <path> --command <command>
