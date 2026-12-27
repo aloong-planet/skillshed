@@ -16,7 +16,7 @@ The agent runs locally what the change affects and leaves the rest to the pull r
 
 Applies to the runs that verify a change made through `/implement`.
 
-- delivery-flow::REQ-001/AC-01: Before the delivery, the type check, the lint and the tests the change affects pass locally. Whenever the lint or the end-to-end tests run, they run with the commands the project's capability declaration gives for them, where it gives any.
+- delivery-flow::REQ-001/AC-01: Before the delivery, the tests the change affects pass locally, and so do the type check and the lint where the project has set them up. Whenever the lint or the end-to-end tests run, they run with the commands the project's capability declaration gives for them, where it gives any.
 - delivery-flow::REQ-001/AC-03: The whole test suite, the end-to-end tests and the smoke tests are left to the pull request's CI. For a test command that no CI run of the delivery carries, delivery-flow::REQ-007 decides.
 - delivery-flow::REQ-001/AC-09: Where a CI run on the pull request's head fails, the failure is fixed and the change is handed over for delivery again.
 
@@ -36,7 +36,7 @@ Applies to the runs that verify a change made through `/implement`.
 ### delivery-flow::REQ-003 What is written down
 
 - delivery-flow::REQ-003/AC-01: A delivery has one record, its delivery note: what changed and why; whether the change is costly ([risk-tiers::REQ-001/AC-03](risk-tiers.md)); each finding of the review and what came of it; what was changed after the review, and what the main agent verified of the fixes no reviewer read; what ran and its result; what was not verified; what waits for the user's decision; and the evidence of delivery-flow::REQ-006.
-- delivery-flow::REQ-003/AC-02: The note is drafted in a file among the change's working records and is the description of the pull request.
+- delivery-flow::REQ-003/AC-02: The note is drafted in a file among the change's working records and is the description of the pull request. Where no pull request is opened, no file is written: the note is the agent's final report to the user.
 - delivery-flow::REQ-003/AC-03: No skill writes or requires another record of the delivery, such as one of the review, of the planned test cases, of a run or of what has been verified.
 - delivery-flow::REQ-003/AC-05: The working records that remain hold plans, not status: the alignment record and local ticket files. Implementing, delivering or merging a ticket changes none of them.
 
@@ -93,7 +93,7 @@ Applies to: the clauses on sub-agents and their models. They name what is handed
 
 - A script in `/implement`'s directory makes the decision of delivery-flow::REQ-007: exit 0 where the command does not run, 1 where it runs, 2 where there is no decision. In the github-ops routing asset, the declaration is the optional `local` key of `routing.json`, an object from a command to a scope name; a command is declared only where it equals a key.
 - The delivery sub-agent waits for the CI itself, with the script `/github-ops` already has for that.
-- The owner's global instructions outline the flow, list the working records and ask for the line that has a pull request close its ticket (delivery-flow::REQ-005/AC-03). That file is outside this repository, and what it says of these follows this spec.
+- The owner's global instructions outline the flow, list the working records, say what the delivery note is (delivery-flow::REQ-003/AC-02) and ask for the line that has a pull request close its ticket (delivery-flow::REQ-005/AC-03). That file is outside this repository, and what it says of these follows this spec.
 
 ## Out of Scope
 
