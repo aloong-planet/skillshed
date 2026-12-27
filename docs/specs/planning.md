@@ -17,6 +17,7 @@ One skill takes a request to the point where work can start: it settles the requ
 - planning::REQ-001/AC-01: Once the spec is written, every requirement and boundary the user settled is in it with its conditions and exceptions, and the alignment record says where: the entry's identifier, or its section where it has none.
 - planning::REQ-001/AC-02: Each rule the spec gained can be traced to something the user settled or to an ADR, and each fact to where it was found. What cannot be traced is removed, or put to the user.
 - planning::REQ-001/AC-03: What was settled is compared with the specs and ADRs it touches, and a conflict is pointed out to the user.
+- planning::REQ-001/AC-04: Where a requirement or a criterion is deleted, split or merged, the delivery note records what became of its identifier, and every file git tracks in the repository and every unfinished ticket that cites it is changed in the same change. For one that moves to another spec see [project-documents::REQ-013/AC-08](project-documents.md).
 
 ### planning::REQ-002 From the spec to the tickets
 
@@ -37,4 +38,5 @@ One skill takes a request to the point where work can start: it settles the requ
 
 ## Implementation Decisions
 
-- The steps from a request to a written spec stand in the skill's `SKILL.md`, not in a reference file: after a session is compacted, a tool may give back only the opening part of `SKILL.md`, and no reference file. How a spec, an ADR and the glossary are written, and how tickets are cut, stand in one reference file each, read when that is what is being done.
+- After a session is compacted, a tool may give back only the opening part of `SKILL.md`, and no reference file. What `SKILL.md` holds ([project-documents::REQ-011/AC-01](project-documents.md)) stays within that part.
+- How tickets are cut, and how the glossary is written, each stand in a reference file of their own, read when that is what is being done.
