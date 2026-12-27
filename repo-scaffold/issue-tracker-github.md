@@ -10,7 +10,7 @@
 
 ## skill 说「取回相关的票」时
 
-`gh issue view <n> --comments`(不在该仓库的 clone 内时带 `-R`)。
+先 `gh issue view <n>` 取正文与依赖,再加 `--comments` 取评论:输出不是终端时,加了它就不含正文。不在该仓库的 clone 内时都带 `-R`。
 
 ## agent 可取的票用哪个标签
 

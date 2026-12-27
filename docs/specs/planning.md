@@ -15,7 +15,8 @@ One skill takes a request to the point where work can start: it settles the requ
 ### planning::REQ-001 From the conversation to the spec
 
 - planning::REQ-001/AC-01: Once the spec is written, every requirement and boundary the user settled is in it with its conditions and exceptions, and the alignment record says where: the entry's identifier, or its section where it has none.
-- planning::REQ-001/AC-02: Each entry the spec gained can be traced to something the user settled. One that cannot is removed, or put to the user.
+- planning::REQ-001/AC-02: Each rule the spec gained can be traced to something the user settled or to an ADR, and each fact to where it was found. What cannot be traced is removed, or put to the user.
+- planning::REQ-001/AC-03: What was settled is compared with the specs and ADRs it touches, and a conflict is pointed out to the user.
 
 ### planning::REQ-002 From the spec to the tickets
 
@@ -23,12 +24,16 @@ One skill takes a request to the point where work can start: it settles the requ
 - planning::REQ-002/AC-02: Each acceptance item of a ticket names the spec entry it comes from. What must exist before such an entry can be met or verified is a technical prerequisite. A new requirement is settled with the user and written into the spec first.
 - planning::REQ-002/AC-03: The places the work touches, such as call sites, files and types, are listed by a command, not from memory, and each is in a ticket.
 - planning::REQ-002/AC-04: No other record is kept of which source became which entry or which ticket delivers which entry.
-- planning::REQ-002/AC-05: Where the user changes how the work is cut, planning::REQ-002/AC-01, planning::REQ-002/AC-02 and planning::REQ-002/AC-03 are checked again for what the change affects, before the tickets are published.
+- planning::REQ-002/AC-05: planning::REQ-002/AC-01, planning::REQ-002/AC-02 and planning::REQ-002/AC-03 are checked again for what a change affects: where the user changes how the work is cut, before the tickets are published; where a requirement changes once they are out, after the spec is changed. In the second case an entry that no unfinished ticket delivers gets a new ticket, shown to the user first.
 - planning::REQ-002/AC-06: A requirement in that listing with no identifier, or with neither an AC nor the direct acceptance mark, is given what it lacks before the tickets are shown to the user.
+- planning::REQ-002/AC-07: The tickets are published once the spec they come from is in the branch that the sessions building them start from.
+- planning::REQ-002/AC-08: Each ticket names in its text the tickets it waits for and, where it has one, its parent issue, also on a tracker that keeps such relations itself.
 
-### planning::REQ-003 How work is cut (direct acceptance)
+### planning::REQ-003 How work is cut
 
-Each ticket can be shown or verified by itself once it is done, and one session is enough to implement and verify it. A closeout ticket and the tickets that replace an implementation without changing what the user sees have rules of their own; for the rest, the agent decides how to cut.
+- planning::REQ-003/AC-01: Each ticket can be shown or verified by itself once it is done, and one session is enough to implement and verify it.
+- planning::REQ-003/AC-02: Once a ticket is merged the product can be released, without users seeing half of a change.
+- planning::REQ-003/AC-03: A closeout ticket and the tickets that replace an implementation without changing what the user sees have rules of their own. For the rest, the agent decides how to cut.
 
 ## Implementation Decisions
 
