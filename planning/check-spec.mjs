@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Check a project's specs against to-spec's spec-writing.md: the size cap, what a spec leaves out that a script can
+// Check a project's specs against planning's spec-writing.md: the size cap, what a spec leaves out that a script can
 // see, and the citations of full identifiers.
 //
 // Usage, from the repository root (needs node, and python3 3.11 or later to read capabilities.toml):
@@ -337,7 +337,7 @@ function main(argv) {
     `${r.citations.skipped} not checked, their slug having a spec neither now nor at the base.`)
   for (const v of r.violations) out.push(`${v.path}:${v.line}: ${v.message}`)
   out.push(`${r.violations.length} violation(s).`)
-  out.push('', 'For review (judge each line against to-spec/spec-writing.md, section 4; this list does not affect the exit code):')
+  out.push('', 'For review (judge each line against planning/spec-writing.md, section 4; this list does not affect the exit code):')
   if (r.review.length === 0) out.push('  none')
   for (const l of r.review) out.push(`  ${l.path}:${l.line} [${l.reasons.join(', ')}]: ${l.text.trim()}`)
   console.log(out.join('\n'))

@@ -25,10 +25,8 @@ Then choose an entry point that matches the work:
 
 | What you need | Start with |
 | --- | --- |
-| Clarify a request or challenge a plan | [grill-with-docs](grill-with-docs/SKILL.md) |
+| Clarify a request or challenge a plan, turn agreed requirements into a specification, or split a larger feature into implementable tickets | [planning](planning/SKILL.md) |
 | Explore an interface, state machine, or uncertain design | [prototype](prototype/SKILL.md) |
-| Turn agreed requirements into a specification | [to-spec](to-spec/SKILL.md) |
-| Split a larger feature into implementable tickets | [to-tickets](to-tickets/SKILL.md) |
 | Implement an agreed specification, a ticket, or a requested change | [implement](implement/SKILL.md) |
 | Review an existing change or its tests | [review-code](review-code/SKILL.md) |
 
@@ -38,9 +36,9 @@ Read the relevant skill before using it. The skills contain specific prerequisit
 
 The collection connects discovery, design, delivery, and maintenance:
 
-1. **Establish facts and agree on requirements.** Use `grill-with-docs` to investigate the current system and resolve decisions with the user. Use `domain-modeling` for domain vocabulary and architectural decisions.
-2. **Make the design concrete.** Use `prototype` to resolve design questions and `to-spec` to record the agreed behavior, boundaries, and acceptance criteria. The rules for writing a specification live in one `to-spec` file that every step changing a specification reads first: what a specification holds and leaves out, one feature per specification, a size cap a script reports, and splitting by feature.
-3. **Divide work when needed.** Use `to-tickets` for work that spans multiple implementation sessions, with dependencies and, for each acceptance item, the gate, test, or evidence that guarantees it.
+1. **Establish facts and agree on requirements.** Use `planning` to investigate the current system, resolve decisions with the user, and record domain vocabulary and architectural decisions.
+2. **Make the design concrete.** Use `prototype` to resolve design questions, then `planning` to record the agreed behavior, boundaries, and acceptance criteria in a specification. The rules for writing one live in a single file, [spec-writing.md](planning/spec-writing.md), read before a specification is written or changed, a small change aside: what a specification holds and leaves out, one feature per specification, a size cap a script reports, and splitting by feature.
+3. **Divide work when needed.** `planning` also splits work that spans multiple implementation sessions into tickets, with dependencies and, for each acceptance item, the gate, test, or evidence that guarantees it.
 4. **Implement and review.** Use `implement` to turn the requirement into a deliverable change: what the tests must cover, what runs locally and what is left to CI, and, where a mistake in the change would be costly, the independent review. `review-code` defines what that reviewer checks in the code and in its tests.
 5. **Check the documents, then deliver.** The agent that made a change corrects the specifications, decisions, terminology, and other documents it made untrue. Where a mistake in the change would be costly and the change alters what users see, a sub-agent then checks those documents against the implementation and against each other, as `features-catalog` describes. The evidence the delivery note still lacks, such as screenshots and command output, is gathered next, by a sub-agent when that takes three or more commands, files, interface operations and screenshots. The delivery itself goes to another sub-agent and keeps one record, its delivery note, which becomes the pull request's description.
 
@@ -51,7 +49,6 @@ The individual skills define the detailed gates and exceptions. A small change, 
 | Skill | Purpose |
 | --- | --- |
 | [repo-scaffold](repo-scaffold/SKILL.md) | Establish the project conventions and capability declarations used by the workflow. |
-| [domain-modeling](domain-modeling/SKILL.md) | Clarify terminology, maintain the domain glossary, and record architectural decisions. |
 | [review-code](review-code/SKILL.md) | Review a commit range and its tests for real bugs, unguarded acceptance criteria, and tests that cannot fail. |
 | [features-catalog](features-catalog/SKILL.md) | Check project documents against the implementation and each other after a costly change that alters what users see, at the closeout of a feature cut into tickets, or on request. |
 | [github-ops](github-ops/SKILL.md) | Define conventions for branches, commits, pull requests, CI, and releases, and carry out a delegated delivery. |
@@ -90,7 +87,7 @@ node scripts/check-prototype-copies.mjs
 A change to a specification under `docs/specs/` is also checked, before it is committed, against the size cap and the specification rules a script can see:
 
 ```sh
-node to-spec/check-spec.mjs --base "$(git merge-base HEAD origin/main)"
+node planning/check-spec.mjs --base "$(git merge-base HEAD origin/main)"
 ```
 
 The local-route helper, the action-pin check, the template of a divided test job, the ADR check, the spec check and the CI routing scripts can be tested directly (the ADR check and the spec check need python3 3.11 or later):
@@ -99,8 +96,8 @@ The local-route helper, the action-pin check, the template of a divided test job
 node --test implement/local-route.test.mjs implement/delivery-flow.test.mjs
 node --test github-ops/check-action-pins.test.mjs
 node --test github-ops/divided-test-job.test.mjs
-node --test domain-modeling/project-documents.test.mjs
-node --test to-spec/project-documents-spec-check.test.mjs
+node --test planning/project-documents.test.mjs
+node --test planning/project-documents-spec-check.test.mjs
 node --test github-ops/assets/ci-routing/ci-routing.test.mjs github-ops/assets/ci-routing/routing-rules.test.mjs
 ```
 

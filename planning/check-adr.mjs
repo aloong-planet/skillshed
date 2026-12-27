@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Check a project's ADRs and their index against domain-modeling's ADR-FORMAT.md.
+// Check a project's ADRs and their index against planning's ADR-FORMAT.md.
 //
 // Usage, from the repository root (needs node, and python3 3.11 or later to read capabilities.toml):
 //   check-adr.mjs                  check the entries the branch touched since its fork point
@@ -30,7 +30,7 @@
 // A line belongs to the item above it when it is indented, or when it follows the item with no blank line between
 // and opens no list item or heading. The fixed names used here, Status, Proposed, Accepted, the five section names,
 // Positive, Negative, Neutral and Retired numbers, are the en column of
-// repo-scaffold/artifact-names/domain-modeling.ADR-FORMAT.md; the script reads the project's working-language from
+// repo-scaffold/artifact-names/planning.ADR-FORMAT.md; the script reads the project's working-language from
 // capabilities.toml and takes each name from that language's column of the table when it runs, zh's being the
 // first column. `:` may be the full-width colon, and the parentheses full-width ones.
 //
@@ -517,7 +517,7 @@ function workingLanguage() {
 }
 
 function readNames(language) {
-  const table = join(dirname(realpathSync(fileURLToPath(import.meta.url))), '..', 'repo-scaffold', 'artifact-names', 'domain-modeling.ADR-FORMAT.md')
+  const table = join(dirname(realpathSync(fileURLToPath(import.meta.url))), '..', 'repo-scaffold', 'artifact-names', 'planning.ADR-FORMAT.md')
   let text
   try {
     text = readFileSync(table, 'utf8')

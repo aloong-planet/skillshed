@@ -13,7 +13,8 @@ gh issue create -R <owner>/<repo> --title "…" --body "$(cat <<'BODY'
 多行正文写在 heredoc 里
 BODY
 )"
-gh issue view   <n> -R <owner>/<repo> --comments
+gh issue view   <n> -R <owner>/<repo>              # 正文、标签、依赖与父 issue
+gh issue view   <n> -R <owner>/<repo> --comments   # 输出不是终端时只有评论,没有正文
 gh issue comment <n> -R <owner>/<repo> --body "…"
 gh issue edit   <n> -R <owner>/<repo> --add-label "…"   # 或 --remove-label
 gh issue close  <n> -R <owner>/<repo> --comment "…"
@@ -26,8 +27,8 @@ gh issue close  <n> -R <owner>/<repo> --comment "…"
 
 ```bash
 gh issue list -R <owner>/<repo> --state open \
-  --json number,title,body,labels,comments \
-  --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'
+  --json number,title,body,labels,comments,blockedBy \
+  --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body], blocked_by: [.blockedBy.nodes[].number]}]'
 ```
 
 票的标题、正文与评论同样受 [SKILL.md](SKILL.md) 第 1 节约束:**无 AI 署名**。
