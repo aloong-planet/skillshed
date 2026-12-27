@@ -16,14 +16,14 @@
     "github-ops/divided-test-job.test.mjs",
     "github-ops/assets/divided-test-job.yml"
   ]],
-  ["node --test domain-modeling/project-documents.test.mjs", [
-    "domain-modeling/project-documents.test.mjs",
-    "domain-modeling/check-adr.mjs",
+  ["node --test planning/project-documents.test.mjs", [
+    "planning/project-documents.test.mjs",
+    "planning/check-adr.mjs",
     "scripts/test-support/scratch-repos.mjs"
   ]],
-  ["node --test to-spec/project-documents-spec-check.test.mjs", [
-    "to-spec/project-documents-spec-check.test.mjs",
-    "to-spec/check-spec.mjs",
+  ["node --test planning/project-documents-spec-check.test.mjs", [
+    "planning/project-documents-spec-check.test.mjs",
+    "planning/check-spec.mjs",
     "scripts/test-support/scratch-repos.mjs"
   ]],
   ["node --test github-ops/assets/ci-routing/ci-routing.test.mjs github-ops/assets/ci-routing/routing-rules.test.mjs", [

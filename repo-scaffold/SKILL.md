@@ -9,7 +9,7 @@ description: 把一个仓库配置成这套 skills 能在其上运作的样子�
 
 **四件事**:
 
-- **Issue tracker** —— 票存在哪、怎么读写。`to-tickets` 与 `to-spec` 读它。
+- **Issue tracker** —— 票存在哪、怎么读写。
 - **文档布局** —— 哪个目录放什么、哪些是结论、哪些只是过程记录。几乎所有 skill 都读它。
 - **项目能力声明** —— 仓库根的 `capabilities.toml`。允许出现哪些 ID,各自的形态、字段与默认值,以及怎么读写,都由本 skill 的 [capabilities-registry.md](./capabilities-registry.md) 定义。
 - **Lint** —— 为仓库接入 linter,并在 `capabilities.toml` 里声明。

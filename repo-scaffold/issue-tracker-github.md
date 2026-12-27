@@ -10,10 +10,10 @@
 
 ## skill 说「取回相关的票」时
 
-`gh issue view <n> --comments`(不在该仓库的 clone 内时带 `-R`)。
+先 `gh issue view <n>` 取正文与依赖,再加 `--comments` 取评论:输出不是终端时,加了它就不含正文。不在该仓库的 clone 内时都带 `-R`。
 
 ## agent 可取的票用哪个标签
 
 `ready-for-agent`。
 
-`/to-tickets` 切出的票默认打这个标签——它们按构造就是可被无人值守 agent 抓取的。若本仓库的 tracker 已在用别的字符串(如 `agent-ready`),把这一行改成实际用的那个,skill 会照它来,不会另建重复标签。
+切出的票默认打这个标签——它们按构造就是可被无人值守 agent 抓取的。若本仓库的 tracker 已在用别的字符串(如 `agent-ready`),把这一行改成实际用的那个,skill 会照它来,不会另建重复标签。

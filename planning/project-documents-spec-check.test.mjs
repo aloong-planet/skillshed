@@ -1,5 +1,5 @@
 // Tests for check-spec.mjs, the spec check of the project-documents spec (its size cap and its check script):
-//   node --test to-spec/project-documents-spec-check.test.mjs
+//   node --test planning/project-documents-spec-check.test.mjs
 // The rules are tested on the functions the script exports. The command-line cases run the script in throwaway git
 // repositories, so no file of this repository but the script is read. The spec fixture follows the shape of a real
 // project's spec: requirements as headings with a title, acceptance criteria as list items opening with the full

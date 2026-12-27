@@ -1,6 +1,6 @@
 # Closeout of a feature cut into tickets
 
-> Related: [risk-tiers](risk-tiers.md) · [delivery-flow](delivery-flow.md) · [post-merge-cleanup](post-merge-cleanup.md) · `/implement` ([SKILL.md](../../implement/SKILL.md)) · `/features-catalog` ([SKILL.md](../../features-catalog/SKILL.md)) · `/to-tickets` ([SKILL.md](../../to-tickets/SKILL.md), [ticket-templates.md](../../to-tickets/ticket-templates.md))
+> Related: [risk-tiers](risk-tiers.md) · [delivery-flow](delivery-flow.md) · [post-merge-cleanup](post-merge-cleanup.md) · [planning](planning.md) · `/implement` ([SKILL.md](../../implement/SKILL.md)) · `/features-catalog` ([SKILL.md](../../features-catalog/SKILL.md)) · `/planning` ([tickets.md](../../planning/tickets.md))
 
 ## Problem Statement
 
@@ -27,7 +27,7 @@ A ticket that states it is a closeout ticket runs the full-feature closeout of `
 
 ### closeout-path::REQ-007 What the closeout checks and reports
 
-- closeout-path::REQ-007/AC-01: The closeout checks every coverage unit of the feature against the integrated code and its tests, and judges the documents over the range of the whole feature. It reads the tests or the evidence themselves: neither a closed ticket nor a passing run stands for them.
+- closeout-path::REQ-007/AC-01: The closeout checks every coverage unit of the feature against the integrated code and its tests, and judges the documents over the range of the whole feature. The coverage units are the entries of its spec that say what the product does: the acceptance criteria, the entries marked for direct acceptance, the requirements with neither, and what the other sections lay down, such as the failure modes and the implementation decisions. It reads the tests or the evidence themselves: neither a closed ticket nor a passing run stands for them.
 - closeout-path::REQ-007/AC-02: It writes no record of its own. Its conclusion names the units it found unmet or unverified and the statements it corrected; with none, it says how many units it checked.
 
 ## Failure modes and boundaries

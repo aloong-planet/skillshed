@@ -1,5 +1,5 @@
 // Tests for check-adr.mjs, the ADR check of the project-documents spec:
-//   node --test domain-modeling/project-documents.test.mjs
+//   node --test planning/project-documents.test.mjs
 // The rules are tested on the functions the script exports, with hand-written maps of fixed names. The command-line
 // cases copy the script into a throwaway skill tree beside a names table the test writes, and run it in throwaway git
 // repositories, so no file of this repository but the script is read. The entry fixture follows the shape of a real
@@ -305,12 +305,12 @@ test('reports an index with no index table at all', () => {
 const { scratch, lock, env: ENV, git } = scratchRepos('check-adr-test-')
 
 const SKILLS = scratch()
-mkdirSync(join(SKILLS, 'domain-modeling'))
+mkdirSync(join(SKILLS, 'planning'))
 mkdirSync(join(SKILLS, 'repo-scaffold/artifact-names'), { recursive: true })
-copyFileSync(join(dirname(fileURLToPath(import.meta.url)), 'check-adr.mjs'), join(SKILLS, 'domain-modeling/check-adr.mjs'))
-writeFileSync(join(SKILLS, 'repo-scaffold/artifact-names/domain-modeling.ADR-FORMAT.md'),
+copyFileSync(join(dirname(fileURLToPath(import.meta.url)), 'check-adr.mjs'), join(SKILLS, 'planning/check-adr.mjs'))
+writeFileSync(join(SKILLS, 'repo-scaffold/artifact-names/planning.ADR-FORMAT.md'),
   `| canonical | en |\n|---|---|\n${Object.keys(EN).map((k) => `| ${ZH[k]} | ${k} |`).join('\n')}\n`)
-const SCRIPT = join(SKILLS, 'domain-modeling/check-adr.mjs')
+const SCRIPT = join(SKILLS, 'planning/check-adr.mjs')
 
 function commit(root, files, message = 'change') {
   write(root, files)
@@ -544,9 +544,9 @@ for (const [what, setup, reason] of [
 
 test('runs through a symbolic link to the skill directory', () => {
   const links = scratch()
-  symlinkSync(join(SKILLS, 'domain-modeling'), join(links, 'domain-modeling'))
+  symlinkSync(join(SKILLS, 'planning'), join(links, 'planning'))
   const root = project({ [file('0001', 'One')]: minimal('0001', 'One', { context: OVER }), 'docs/adr/README.md': readme([['0001', 'One']]) })
-  const r = run(root, ['--all'], join(links, 'domain-modeling/check-adr.mjs'))
+  const r = run(root, ['--all'], join(links, 'planning/check-adr.mjs'))
   assert.equal(r.code, 1, r.out + r.err)
   assert.deepEqual(reported(r.out), ['0001'], r.out)
 })

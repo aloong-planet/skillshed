@@ -1,6 +1,6 @@
 # Delivery flow
 
-> Related: [risk-tiers](risk-tiers.md) · [post-implementation-check](post-implementation-check.md) · [project-documents](project-documents.md) · [closeout-path](closeout-path.md) · [ci-watch](ci-watch.md) · `/implement` ([SKILL.md](../../implement/SKILL.md)) · `/to-tickets` ([SKILL.md](../../to-tickets/SKILL.md), [ticket-templates.md](../../to-tickets/ticket-templates.md)) · `/github-ops` ([SKILL.md](../../github-ops/SKILL.md), [delivery.md](../../github-ops/delivery.md))
+> Related: [risk-tiers](risk-tiers.md) · [post-implementation-check](post-implementation-check.md) · [project-documents](project-documents.md) · [closeout-path](closeout-path.md) · [planning](planning.md) · [ci-watch](ci-watch.md) · `/implement` ([SKILL.md](../../implement/SKILL.md)) · `/planning` ([tickets.md](../../planning/tickets.md)) · `/github-ops` ([SKILL.md](../../github-ops/SKILL.md), [delivery.md](../../github-ops/delivery.md))
 
 ## Problem Statement
 
@@ -38,14 +38,13 @@ Applies to the runs that verify a change made through `/implement`.
 - delivery-flow::REQ-003/AC-01: A delivery has one record, its delivery note: what changed and why; whether the change is costly ([risk-tiers::REQ-001/AC-03](risk-tiers.md)); each finding of the review and what came of it; what was changed after the review, and what the main agent verified of the fixes no reviewer read; what ran and its result; what was not verified; what waits for the user's decision; and the evidence of delivery-flow::REQ-006.
 - delivery-flow::REQ-003/AC-02: The note is drafted in a file among the change's working records and is the description of the pull request.
 - delivery-flow::REQ-003/AC-03: No skill writes or requires another record of the delivery, such as one of the review, of the planned test cases, of a run or of what has been verified.
-- delivery-flow::REQ-003/AC-05: The working records that remain hold plans, not status: the alignment record, the feature checklist's parts on sources and on which ticket delivers what, and local ticket files. Implementing, delivering or merging a ticket changes none of them.
+- delivery-flow::REQ-003/AC-05: The working records that remain hold plans, not status: the alignment record and local ticket files. Implementing, delivering or merging a ticket changes none of them.
 
 ### delivery-flow::REQ-005 Tickets hold no status
 
 - delivery-flow::REQ-005/AC-01: A ticket states its acceptance items as a plain list without checkboxes. Each item still names what guarantees it.
 - delivery-flow::REQ-005/AC-02: A ticket has no process-acceptance items and names no record paths.
 - delivery-flow::REQ-005/AC-03: On a tracker that closes a ticket from a pull request, the pull request's description names the ticket so that the merge closes it. Nobody edits a ticket or comments on it after the merge, on any tracker. A ticket is done when the change that names it is in the default branch.
-- delivery-flow::REQ-005/AC-04: A feature delivered as one ticket, or with none, has no table of which ticket delivers what. A feature cut into several keeps it. The feature checklist has no part for current verification.
 
 ### delivery-flow::REQ-006 Evidence is gathered before the delivery
 
@@ -98,7 +97,6 @@ Applies to: the clauses on sub-agents and their models. They name what is handed
 
 ## Out of Scope
 
-- The record `/to-spec` keeps of its check of sources against the spec.
 - A check that the merge commit's tree equals the pull request's head.
 - Removing or migrating the records projects already have.
 - Leaving out, by the routing, a check that is not a test command. Such a check is cheap.
