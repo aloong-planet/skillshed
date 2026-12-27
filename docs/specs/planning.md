@@ -17,7 +17,7 @@ One skill takes a request to the point where work can start: it settles the requ
 - planning::REQ-001/AC-01: Once the spec is written, every requirement and boundary the user settled is in it with its conditions and exceptions, and the alignment record, where there is one, says where: the entry's identifier, or its section where it has none.
 - planning::REQ-001/AC-02: Each rule the spec gained can be traced to something the user settled or to an ADR, and each fact to where it was found. What cannot be traced is removed, or put to the user.
 - planning::REQ-001/AC-03: What was settled is compared with the specs and ADRs it touches, and a conflict is pointed out to the user.
-- planning::REQ-001/AC-04: Where a requirement or a criterion is deleted, split or merged, the delivery note records what became of its identifier, and every file git tracks in the repository and every unfinished ticket that cites it is changed in the same change. For one that moves to another spec see [project-documents::REQ-013/AC-08](project-documents.md).
+- planning::REQ-001/AC-04: Where a requirement or a criterion is deleted, split or merged, what became of its identifier is recorded in the delivery note, or among the working records where the session opens no pull request, and every file git tracks in the repository and every unfinished ticket that cites it is changed in the same change. For one that moves to another spec see [project-documents::REQ-013/AC-08](project-documents.md).
 
 ### planning::REQ-002 From the spec to the tickets
 
