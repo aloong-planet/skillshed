@@ -35,7 +35,7 @@ Applies to the runs that verify a change made through `/implement`.
 
 ### delivery-flow::REQ-003 What is written down
 
-- delivery-flow::REQ-003/AC-01: A delivery has one record, its delivery note: what changed and why; which existing behaviour changed along with it, including what used to succeed and can now fail; whether the change is costly ([risk-tiers::REQ-001/AC-03](risk-tiers.md)); each finding of the review and what came of it; what was changed after the review, and what the main agent verified of the fixes no reviewer read; what ran and its result; what was not verified; what waits for the user's decision; and the evidence of delivery-flow::REQ-006.
+- delivery-flow::REQ-003/AC-01: A delivery has one record, its delivery note: what changed and why; whether the change is costly ([risk-tiers::REQ-001/AC-03](risk-tiers.md)); each finding of the review and what came of it; what was changed after the review, and what the main agent verified of the fixes no reviewer read; what ran and its result; what was not verified; what waits for the user's decision; and the evidence of delivery-flow::REQ-006.
 - delivery-flow::REQ-003/AC-02: The note is drafted in a file among the change's working records and is the description of the pull request. Where no pull request is opened, no file is written: the note is the agent's final report to the user.
 - delivery-flow::REQ-003/AC-03: No skill writes or requires another record of the delivery, such as one of the review, of the planned test cases, of a run or of what has been verified.
 - delivery-flow::REQ-003/AC-05: The working records that remain hold plans, not status: the alignment record and local ticket files. Implementing, delivering or merging a ticket changes none of them.
