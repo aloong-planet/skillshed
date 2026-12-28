@@ -20,6 +20,7 @@ A ticket that states it is a closeout ticket runs the full-feature closeout of `
 
 - closeout-path::REQ-002/AC-02: A change the closeout makes is judged as [risk-tiers::REQ-001](risk-tiers.md) says and delivered as [delivery-flow](delivery-flow.md) says. The closeout judges again whatever the change affects before it states its conclusion.
 - closeout-path::REQ-002/AC-03: Where the closeout changed nothing, no pull request is opened and its conclusion goes to the user.
+- closeout-path::REQ-002/AC-04: Where the closeout changed nothing, left no unit unmet or unverified and finished judging the documents, the agent closes the ticket on the tracker, without a comment. Where a unit is unmet or unverified, or the documents are not all judged, the ticket stays open.
 
 ### closeout-path::REQ-004 The closeout ticket
 

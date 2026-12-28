@@ -44,7 +44,7 @@ Applies to the runs that verify a change made through `/implement`.
 
 - delivery-flow::REQ-005/AC-01: A ticket states its acceptance items as a plain list without checkboxes. Each item still names what guarantees it.
 - delivery-flow::REQ-005/AC-02: A ticket has no process-acceptance items and names no record paths.
-- delivery-flow::REQ-005/AC-03: On a tracker that closes a ticket from a pull request, the pull request's description names the ticket so that the merge closes it. Nobody edits a ticket or comments on it after the merge, on any tracker. A ticket is done when the change that names it is in the default branch.
+- delivery-flow::REQ-005/AC-03: On a tracker that closes a ticket from a pull request, the pull request's description names the ticket so that the merge closes it. Nobody edits a ticket or comments on it after the merge, on any tracker. A ticket is done when the change that names it is in the default branch; for a closeout that changed nothing, [closeout-path::REQ-002/AC-04](closeout-path.md) applies.
 
 ### delivery-flow::REQ-006 Evidence is gathered before the delivery
 
