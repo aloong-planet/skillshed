@@ -18,7 +18,7 @@ Applies to every change an agent makes for the user, a change made during a clos
 
 - risk-tiers::REQ-001/AC-01: A change is small, ordinary or costly by what a mistake in it would cost. The number of lines it changes does not decide it, and neither does how the change arrived: from a request, a ticket or a spec, with or without requirements aligned beforehand.
 - risk-tiers::REQ-001/AC-02: A change is small where a mistake in it would be seen at a glance and reverting the change would undo it: a change to one component the interface already has, to the way one thing is displayed, to one message or to a sentence of a document.
-- risk-tiers::REQ-001/AC-03: A change is costly where a mistake in it could lose or damage the user's data, give a wrong figure that nobody would notice, or open a security hole. The agent can name the data, the figure or what would be let through; where it cannot, the change is not costly. Where only a part of a change is costly, what is asked of a costly change is asked of that part.
+- risk-tiers::REQ-001/AC-03: A change is costly where a mistake in it could lose or damage the user's data, give a wrong figure that a payment or a decision rests on and nobody would notice, open a security hole, or make the program do what cannot be taken back: send something to someone who should not get it, do something the user did not ask for, or make a wrong payment with the user's money. The agent can name the data, the figure, what would be let through, or what would be sent or done; where it cannot, the change is not costly. Neither is one whose worst mistake is a wrong statistic that is only looked at, or a notice sent once too often or not at all. Where only a part of a change is costly, what is asked of a costly change is asked of that part.
 - risk-tiers::REQ-001/AC-04: Every other change is ordinary.
 
 ### risk-tiers::REQ-002 Who judges the cost
@@ -27,6 +27,8 @@ Applies to every change an agent makes for the user, a change made during a clos
 - risk-tiers::REQ-002/AC-02: When tickets are cut, the agent cutting them judges each ticket except the closeout ticket, shows the judgement and its reason with the breakdown the user approves, and writes both into the ticket.
 - risk-tiers::REQ-002/AC-03: What the user has declared decides, over the agent's judgement and over what a ticket says.
 - risk-tiers::REQ-002/AC-04: A ticket that says costly is implemented as a costly change, and so is a ticket of the earlier form that gives its risk tier as core. For any other ticket the agent that implements it judges.
+- risk-tiers::REQ-002/AC-08: A change that turns out to be costly while it is being made is treated as a costly change from then on. The agent tells the user at once, and what a costly change gets and this one still lacks is made up before the delivery.
+- risk-tiers::REQ-002/AC-09: Where the agent would judge a change more costly than the user has declared it, the declaration holds and the agent says how it would judge.
 
 ### risk-tiers::REQ-003 Alignment is decided apart from the cost
 
