@@ -217,7 +217,7 @@ Mac App Store 线由商店分发,不走 Gatekeeper 的票据路径,不适用本�
 必须写进 tsconfig include**,否则整个 e2e 目录从未被 typecheck、类型守卫全是假的。
 
 **验证**(硬性,文档各节附具体方法):smoke 每条失败分支强制触发一遍;Dock/前台用
-lsappinfo 探针 A/B(探针先在"坏"状态自证非空过);换测试运行体制后重放已知可红的变异。
+lsappinfo 探针 A/B(探针先在"坏"状态自证非空过)。
 
 ## 6. 开发运行与打包版的 userData 目录
 

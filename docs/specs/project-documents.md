@@ -61,6 +61,7 @@ A feature has one document, its spec, and the spec states the user-visible behav
 - project-documents::REQ-003/AC-06: An entry that already exists is not removed for being of none of the kinds of AC-01 and AC-02, and nothing here asks for a case to be deleted.
 - project-documents::REQ-003/AC-07: Where the behaviour at a boundary had to be decided and no confirmed source gives the decision, the writer does not decide it: it stops and asks the user.
 - project-documents::REQ-003/AC-08: The test for a bug first fails on the code that still has the bug, and no test is deleted or weakened to make a change pass.
+- project-documents::REQ-003/AC-09: Apart from the run of AC-08 on the code that still has the bug, no code is broken on purpose to see whether a test turns red, in a copy either.
 
 ### project-documents::REQ-004 The prototype gate
 

@@ -9,7 +9,7 @@
 - **怎么读**:用 TOML 解析器读当前检出的那一份,同一检出里没变就不重读;解析不了的报告错误,不得沿用旧值。不得按目录或文件在不在推断一项能力启没启用:接线没做完时,看到的现象会和声明相反。
 - **每个适用的 ID 都要写**。适用而缺失的(`auto-merge` 按「默认值与推荐答案」节),或值的形态、取值不符的,即未确认:停下问用户并给出推荐答案,不得当成未启用。文件不存在的,另建议跑 `/repo-scaffold`。
 - **不适用与未启用**:前提不成立的 ID 不写;读到不适用或 `enabled = false` 的,在产出里写明是哪一种、跳过了什么,不得默默略过。
-- **登记表之外的 ID 或字段、前提不成立却写了的 ID**,各作为一条发现报告。
+- **登记表之外的 ID 或字段、前提不成立却写了的 ID**,各作为一条发现报告。已删除的 ID `mutation-testing` 不报告,也不按它做任何事;改到这份文件时删去那一段。
 
 ## 两种形态
 
@@ -63,7 +63,6 @@ enforced-by = ["pnpm lint"]
 | `enumeration-wording-gate` | 段 | 有门禁检查文案不把可枚举维度的成员当全集列出;覆盖哪些维度以门禁脚本里的规则为准,`source` 指门禁脚本 | 无 | `enabled = false` |
 | `lint` | 段 | 有 linter 且已接入验证网关;`source` 指 linter 配置文件 | 无 | `enabled = false` |
 | `e2e-suite` | 段 | 有端到端测试且已接入验证网关;`source` 指端到端测试的配置文件 | 无 | `enabled = false` |
-| `mutation-testing` | 段 | 对测试做变异检验;条文与适用范围见 review-code 的 [mutation-testing.md](../review-code/mutation-testing.md)。`source` 指记录项目采用这一做法的文档(如 ADR);这一做法靠人守,`enforced-by` 写 `[]` | 无 | `enabled = false` |
 | `auto-merge` | 段 | 交付的 PR,在其检查通过等条件成立时不等用户批准即合并,改代码的与改错代价高的都在内;条件见「自动合并的条件」节。只写 `enabled` 一个字段,不写 `source` 与 `enforced-by` | 无 | `enabled = true` |
 | `theming` | 段 | 界面颜色由主题变量驱动,且至少有一个主题维度(明暗、多套配色、对比度等);有哪些维度以主题样式文件为准,`source` 指主题样式文件 | 无 | `enabled = false` |
 | `macos-distribution` | 段 | 项目对外分发 macOS 安装包;怎么打包按下文的实现指南分派,`source` 指项目的签名与公证运维手册,`enforced-by` 填发布门禁命令。专属子表见下 | `client-framework` 为 `"electron"`、`"tauri"` 或 `"native"` | `enabled = false` |
