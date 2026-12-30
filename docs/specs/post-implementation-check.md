@@ -1,6 +1,6 @@
 # Independent review of a costly change
 
-> Related: [risk-tiers](risk-tiers.md) · [delivery-flow](delivery-flow.md) · `/implement` ([SKILL.md](../../implement/SKILL.md)) · `/review-code` ([SKILL.md](../../review-code/SKILL.md), [false-greens.md](../../review-code/false-greens.md), [mutation-testing.md](../../review-code/mutation-testing.md))
+> Related: [risk-tiers](risk-tiers.md) · [delivery-flow](delivery-flow.md) · `/implement` ([SKILL.md](../../implement/SKILL.md)) · `/review-code` ([SKILL.md](../../review-code/SKILL.md), [false-greens.md](../../review-code/false-greens.md))
 
 ## Problem Statement
 
@@ -21,14 +21,14 @@ A change in which a mistake would be costly is read by one reviewer that did not
 ### post-implementation-check::REQ-005 What the reviewer checks
 
 - post-implementation-check::REQ-005/AC-01: The code: what the change takes for granted, whether it fails when it runs, its security, and whether it breaks what worked before, in this order. Where an earlier answer is overturned, the later ones are looked at again.
-- post-implementation-check::REQ-005/AC-02: The tests: for each new one, which change to the code would turn it red, a test for which there is none being a finding; and each test that the change deleted or weakened. Beyond what post-implementation-check::REQ-005/AC-03 and post-implementation-check::REQ-005/AC-05 call for, the reviewer asks for no test of another branch, another combination of values or an unlikely boundary.
+- post-implementation-check::REQ-005/AC-02: The tests: for each new one, which change to the code would turn it red, judged by reading the code ([project-documents::REQ-003/AC-09](project-documents.md)), a test for which there is none being a finding; and each test that the change deleted or weakened. Beyond what post-implementation-check::REQ-005/AC-03 and post-implementation-check::REQ-005/AC-05 call for, the reviewer asks for no test of another branch, another combination of values or an unlikely boundary.
 - post-implementation-check::REQ-005/AC-03: Each acceptance criterion: where it is implemented and what guards it, be it a test, a gate or the evidence its ticket names. A criterion that is not implemented or is implemented in part is a finding, one with neither a guard nor a stated gap is a finding, and so is behaviour the change alters that no criterion asks for.
 - post-implementation-check::REQ-005/AC-05: For a costly change, the ways it could do the damage that [risk-tiers::REQ-001/AC-03](risk-tiers.md) names, listed by the reviewer itself. One with neither a test nor a stated gap is a finding.
 
 ### post-implementation-check::REQ-006 The reviewer changes nothing
 
 - post-implementation-check::REQ-006/AC-01: The reviewer changes no file in the checkout and makes no commit.
-- post-implementation-check::REQ-006/AC-02: Files it needs to reproduce a finding are created outside the checkout. The one exception to post-implementation-check::REQ-006/AC-01 is the temporary changes of mutation testing, where the project declares it enabled. They are all restored before the handback.
+- post-implementation-check::REQ-006/AC-02: Files it needs to reproduce a finding are created outside the checkout.
 
 ### post-implementation-check::REQ-007 What the reviewer hands back
 

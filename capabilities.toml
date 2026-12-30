@@ -13,9 +13,6 @@ enabled = false
 [enumeration-wording-gate]
 enabled = false
 
-[mutation-testing]
-enabled = false
-
 [auto-merge]
 enabled = false
 
